@@ -1,0 +1,33 @@
+class RoutePaths {
+  static const splash = '/';
+  static const onboarding = '/onboarding';
+  static const welcome = '/welcome';
+  static const home = '/home';
+  static const login = '/login';
+  static const register = '/register';
+  static const patientProfile = '/patient-profile';
+  static const search = '/search';
+  static const list = '/list';
+  static const storeCategory = '/store-category';
+  static const detail = '/detail';
+  static const added = '/added';
+  static const cart = '/cart';
+  static const checkout = '/checkout';
+  static const success = '/success';
+  static const widgets = '/widgets';
+  static const consult = '/consult';
+  static const doctorList = '/doctors';
+  static const doctorProfile = '/doctor';
+  static const consultStart = '/consult-start';
+  static const doctorChat = '/doctor-chat';
+  static const doctorVideo = '/doctor-video';
+  static const doctorChats = '/doctor-chats';
+  static const doctorPrescriptions = '/doctor-prescriptions';
+  static const offlineVisit = '/offline-visit';
+  static const wishlist = '/wishlist';
+  static const orders = '/orders';
+  static const orderTracking = '/order-tracking';
+  static const prescriptionScanner = '/prescription-scanner';
+  static const doctorDashboard = '/doctor-dashboard';
+  static const adminPanel = '/admin-panel';
+}
