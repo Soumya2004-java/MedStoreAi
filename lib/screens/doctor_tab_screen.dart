@@ -83,22 +83,6 @@ class DoctorTabScreen extends StatelessWidget {
                           RoutePaths.offlineVisit,
                         ),
                       ),
-                      _SectionCard(
-                        icon: Icons.medical_information_outlined,
-                        title: 'Doctor\nDashboard',
-                        subtitle: 'Prescription editor',
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          RoutePaths.doctorDashboard,
-                        ),
-                      ),
-                      _SectionCard(
-                        icon: Icons.inventory_2_outlined,
-                        title: 'Admin /\nPharmacy',
-                        subtitle: 'Ops and inventory',
-                        onTap: () =>
-                            Navigator.pushNamed(context, RoutePaths.adminPanel),
-                      ),
                     ],
                   ),
                 ],

@@ -18,23 +18,23 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   late int _index;
 
-  final List<Widget> _tabs = const [
-    HomeScreen(),
-    DoctorTabScreen(),
-    MedicineListScreen(),
-    AiAssistantScreen(),
-  ];
-
   @override
   void initState() {
     super.initState();
-    _index = widget.initialIndex.clamp(0, _tabs.length - 1);
+    _index = widget.initialIndex.clamp(0, 3);
   }
 
   @override
   Widget build(BuildContext context) {
+    final tabs = [
+      HomeScreen(onOpenStore: () => setState(() => _index = 2)),
+      const DoctorTabScreen(),
+      const MedicineListScreen(),
+      const AiAssistantScreen(),
+    ];
+
     return Scaffold(
-      body: IndexedStack(index: _index, children: _tabs),
+      body: IndexedStack(index: _index, children: tabs),
       bottomNavigationBar: AppBottomNav(
         currentIndex: _index,
         onSelected: (index) => setState(() => _index = index),

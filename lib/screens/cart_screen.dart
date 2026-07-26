@@ -412,7 +412,7 @@ class _CartScreenState extends State<CartScreen> {
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: _deliverySlots.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 10),
+                        separatorBuilder: (_, _) => const SizedBox(width: 10),
                         itemBuilder: (context, index) {
                           final slot = _deliverySlots[index];
                           final isSelected = index == _selectedSlot;
@@ -437,7 +437,7 @@ class _CartScreenState extends State<CartScreen> {
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: _paymentChoices.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 10),
+                        separatorBuilder: (_, _) => const SizedBox(width: 10),
                         itemBuilder: (context, index) {
                           final payment = _paymentChoices[index];
                           final isSelected = index == _selectedPayment;
@@ -601,7 +601,7 @@ class _CartScreenState extends State<CartScreen> {
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: demoMedicines.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 12),
+                        separatorBuilder: (_, _) => const SizedBox(width: 12),
                         itemBuilder: (context, index) {
                           final medicine = demoMedicines[index];
                           return SizedBox(

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../app/route_paths.dart';
 import '../data/demo_medicines.dart';
@@ -140,19 +141,22 @@ class _SearchScreenState extends State<SearchScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Search',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Find medicine by name or category.',
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                    ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Search',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Find medicine by name or category.',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
                   ),
                   CartIconButton(
                     onPressed: () =>
@@ -204,7 +208,7 @@ class _SearchScreenState extends State<SearchScreen> {
               child: ScrollTopHide(
                 overlayColor: scheme.surface,
                 child: ListView(
-                  cacheExtent: 800,
+                  scrollCacheExtent: const ScrollCacheExtent.pixels(800),
                   padding: const EdgeInsets.all(20),
                   children: [
                     AnimatedSwitcher(

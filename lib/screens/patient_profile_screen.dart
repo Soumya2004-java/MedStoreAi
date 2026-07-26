@@ -61,7 +61,13 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                       onPressed: () => Navigator.pop(context),
                     ),
                     const SizedBox(width: 6),
-                    Text('Patient Profile', style: textTheme.titleLarge),
+                    Expanded(
+                      child: Text(
+                        'Patient Profile',
+                        style: textTheme.titleLarge,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -128,7 +134,7 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                           maxLines: 3,
                           decoration: const InputDecoration(
                             labelText: 'Address',
-                            hintText: 'House no, street, city, pincode',
+                            hintText: 'House no, street, city',
                             prefixIcon: Icon(Icons.location_on_outlined),
                           ),
                           validator: (value) => (value ?? '').trim().length < 8
@@ -142,8 +148,7 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                           maxLines: 6,
                           decoration: const InputDecoration(
                             labelText: 'Medical history',
-                            hintText:
-                                'Past diseases, allergies, current medicines, chronic conditions',
+                            hintText: 'Allergies, medicines, chronic conditions',
                             alignLabelWithHint: true,
                             prefixIcon: Icon(Icons.description_outlined),
                           ),
