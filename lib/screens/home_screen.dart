@@ -5,7 +5,9 @@ import '../data/demo_medicines.dart';
 import '../widgets/common_widgets.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.onOpenStore});
+
+  final VoidCallback? onOpenStore;
 
   @override
   Widget build(BuildContext context) {
@@ -54,8 +56,9 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   GestureDetector(
-                    onTap: () =>
-                        Navigator.pushNamed(context, RoutePaths.search),
+                    onTap:
+                        onOpenStore ??
+                        () => Navigator.pushNamed(context, RoutePaths.list),
                     child: const SearchBarCard(),
                   ),
                   const SizedBox(height: 16),
@@ -65,7 +68,7 @@ class HomeScreen extends StatelessWidget {
                     crossAxisCount: 2,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
-                    childAspectRatio: 1.18,
+                    childAspectRatio: 1.05,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     children: [

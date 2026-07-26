@@ -242,13 +242,6 @@ class _MedicineListScreenState extends State<MedicineListScreen> {
 
     final scheme = Theme.of(context).colorScheme;
     final results = _filtered;
-    final width = MediaQuery.sizeOf(context).width;
-    final crossAxisCount = width >= 1100
-        ? 4
-        : width >= 760
-        ? 3
-        : 2;
-
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
@@ -273,7 +266,7 @@ class _MedicineListScreenState extends State<MedicineListScreen> {
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             itemCount: _shopCategories.length,
-                            separatorBuilder: (_, __) =>
+                            separatorBuilder: (_, _) =>
                                 const SizedBox(width: 14),
                             itemBuilder: (context, index) {
                               final item = _shopCategories[index];
@@ -373,8 +366,7 @@ class _MedicineListScreenState extends State<MedicineListScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                           scrollDirection: Axis.horizontal,
                           itemCount: _allMedicines.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(width: 10),
+                          separatorBuilder: (_, _) => const SizedBox(width: 10),
                           itemBuilder: (context, index) {
                             final medicine = _allMedicines[index];
                             return _DealTile(
@@ -413,30 +405,40 @@ class _MedicineListScreenState extends State<MedicineListScreen> {
                     else
                       SliverPadding(
                         padding: const EdgeInsets.fromLTRB(10, 0, 10, 108),
-                        sliver: SliverGrid(
-                          delegate: SliverChildBuilderDelegate((
-                            context,
-                            index,
-                          ) {
-                            final medicine = results[index];
-                            return _ProductCard(
-                              medicine: medicine,
-                              onTap: () => Navigator.pushNamed(
+                        sliver: SliverLayoutBuilder(
+                          builder: (context, constraints) {
+                            final crossAxisCount =
+                                (constraints.crossAxisExtent / 180)
+                                    .floor()
+                                    .clamp(1, 4);
+                            return SliverGrid(
+                              delegate: SliverChildBuilderDelegate((
                                 context,
-                                RoutePaths.detail,
-                                arguments: medicine,
-                              ),
+                                index,
+                              ) {
+                                final medicine = results[index];
+                                return _ProductCard(
+                                  medicine: medicine,
+                                  onTap: () => Navigator.pushNamed(
+                                    context,
+                                    RoutePaths.detail,
+                                    arguments: medicine,
+                                  ),
+                                );
+                              }, childCount: results.length),
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: crossAxisCount,
+                                    mainAxisSpacing: 10,
+                                    crossAxisSpacing: 10,
+                                    childAspectRatio: crossAxisCount == 1
+                                        ? 1.55
+                                        : crossAxisCount == 2
+                                        ? 0.66
+                                        : 0.76,
+                                  ),
                             );
-                          }, childCount: results.length),
-                          gridDelegate:
-                              SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: crossAxisCount,
-                                mainAxisSpacing: 10,
-                                crossAxisSpacing: 10,
-                                childAspectRatio: crossAxisCount == 2
-                                    ? 0.72
-                                    : 0.82,
-                              ),
+                          },
                         ),
                       ),
                   ],
@@ -864,9 +866,13 @@ class _ProductCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    '($discountPercent% off)',
-                    style: TextStyle(color: scheme.primary, fontSize: 12),
+                  Expanded(
+                    child: Text(
+                      '($discountPercent% off)',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: scheme.primary, fontSize: 12),
+                    ),
                   ),
                 ],
               ),
