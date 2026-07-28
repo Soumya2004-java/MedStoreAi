@@ -41,6 +41,14 @@ class HomeScreen extends StatelessWidget {
                           ],
                         ),
                       ),
+                      IconButton(
+                        tooltip: 'My profile',
+                        icon: const Icon(Icons.account_circle_outlined),
+                        onPressed: () => Navigator.pushNamed(
+                          context,
+                          RoutePaths.patientProfile,
+                        ),
+                      ),
                       CartIconButton(
                         onPressed: () =>
                             Navigator.pushNamed(context, RoutePaths.cart),
@@ -165,7 +173,7 @@ class HomeScreen extends StatelessWidget {
                           ),
                         );
                       },
-                      separatorBuilder: (_, __) => const SizedBox(width: 14),
+                      separatorBuilder: (_, _) => const SizedBox(width: 14),
                       itemCount: 4,
                     ),
                   ),
