@@ -106,37 +106,6 @@ class _LoginScreenState extends State<LoginScreen> {
                             },
                           ),
                           const SizedBox(height: 12),
-                          Text(
-                            'Quick login by section',
-                            style: Theme.of(context).textTheme.titleSmall,
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              FilledButton.tonalIcon(
-                                onPressed: () => _quickLogin(_AuthRole.patient),
-                                icon: const Icon(Icons.person_outline),
-                                label: const Text('Patient'),
-                              ),
-                              FilledButton.tonalIcon(
-                                onPressed: () => _quickLogin(_AuthRole.doctor),
-                                icon: const Icon(
-                                  Icons.medical_information_outlined,
-                                ),
-                                label: const Text('Doctor'),
-                              ),
-                              FilledButton.tonalIcon(
-                                onPressed: () => _quickLogin(_AuthRole.admin),
-                                icon: const Icon(
-                                  Icons.admin_panel_settings_outlined,
-                                ),
-                                label: const Text('Admin'),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
                           SegmentedButton<bool>(
                             segments: const [
                               ButtonSegment<bool>(

@@ -88,6 +88,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 leading: const Icon(Icons.grid_view_outlined),
                 title: const Text('Open full store'),
                 subtitle: const Text(
+
                   'Browse all products with deals and categories',
                 ),
                 onTap: () => Navigator.pop(context, 'store'),

@@ -18,7 +18,7 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
   final _medicalHistoryController = TextEditingController();
   final _emergencyNameController = TextEditingController();
   final _emergencyPhoneController = TextEditingController();
-  String _gender = 'Prefer not to say';
+  String _gender = 'Male';
 
   @override
   void dispose() {
@@ -54,6 +54,9 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
       appBar: AppBar(
         backgroundColor: colors.surface,
         titleSpacing: 8,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+        ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -90,6 +93,8 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Full name',
                         prefixIcon: Icon(Icons.person_outline),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+                        filled: true,
                       ),
                       onChanged: (_) => setState(() {}),
                       validator: (value) => (value ?? '').trim().length < 2
@@ -106,6 +111,8 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                             decoration: const InputDecoration(
                               labelText: 'Age',
                               prefixIcon: Icon(Icons.cake_outlined),
+                              border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+                              filled: true,
                             ),
                             validator: (value) {
                               final age = int.tryParse((value ?? '').trim());
@@ -123,21 +130,14 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                             decoration: const InputDecoration(
                               labelText: 'Gender',
                               prefixIcon: Icon(Icons.wc_outlined),
+                              border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+                              filled: true,
                             ),
-                            items:
-                                const [
-                                      'Female',
-                                      'Male',
-                                      'Non-binary',
-                                      'Prefer not to say',
-                                    ]
-                                    .map(
-                                      (value) => DropdownMenuItem(
-                                        value: value,
-                                        child: Text(value),
-                                      ),
-                                    )
-                                    .toList(),
+                            items: const [
+                              DropdownMenuItem(value: 'Male', child: Text('Male')),
+                              DropdownMenuItem(value: 'Female', child: Text('Female')),
+                              DropdownMenuItem(value: 'Trans', child: Text('Trans')),
+                            ],
                             onChanged: (value) {
                               if (value != null) {
                                 setState(() => _gender = value);
@@ -154,6 +154,8 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Phone number',
                         prefixIcon: Icon(Icons.phone_outlined),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+                        filled: true,
                       ),
                       validator: (value) => (value ?? '').trim().length < 10
                           ? 'Enter a valid phone number'
@@ -170,6 +172,8 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                         hintText: 'House number, street, city',
                         prefixIcon: Icon(Icons.location_on_outlined),
                         alignLabelWithHint: true,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+                        filled: true,
                       ),
                       validator: (value) => (value ?? '').trim().length < 8
                           ? 'Enter your complete address'
@@ -197,6 +201,8 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                         'Allergies, current medicines, conditions, and relevant procedures',
                     alignLabelWithHint: true,
                     prefixIcon: Icon(Icons.medical_information_outlined),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+                    filled: true,
                   ),
                   validator: (value) => (value ?? '').trim().isEmpty
                       ? 'Add any relevant medical information'
@@ -219,6 +225,8 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Contact name',
                         prefixIcon: Icon(Icons.person_pin_outlined),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+                        filled: true,
                       ),
                       validator: (value) => (value ?? '').trim().length < 2
                           ? 'Enter a contact name'
@@ -231,6 +239,8 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Contact phone number',
                         prefixIcon: Icon(Icons.call_outlined),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+                        filled: true,
                       ),
                       validator: (value) => (value ?? '').trim().length < 10
                           ? 'Enter a valid phone number'
@@ -251,6 +261,10 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
           onPressed: _saveProfile,
           icon: const Icon(Icons.lock_outline),
           label: const Text('Save medical profile'),
+          style: FilledButton.styleFrom(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            padding: const EdgeInsets.symmetric(vertical: 16),
+          ),
         ),
       ),
     );
@@ -266,23 +280,23 @@ class _ProfileHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: colors.primary,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(32),
       ),
       child: Row(
         children: [
           CircleAvatar(
-            radius: 30,
+            radius: 36,
             backgroundColor: colors.onPrimary.withValues(alpha: .16),
             child: Icon(
               Icons.person_outline,
               color: colors.onPrimary,
-              size: 34,
+              size: 40,
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -294,7 +308,7 @@ class _ProfileHero extends StatelessWidget {
                     context,
                   ).textTheme.titleLarge?.copyWith(color: colors.onPrimary),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Text(
                   'Patient record · Keep your care details up to date',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -328,14 +342,14 @@ class _ProfileSectionTitle extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: colors.primary.withValues(alpha: .12),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(16),
           ),
-          child: Icon(icon, color: colors.primary, size: 20),
+          child: Icon(icon, color: colors.primary, size: 22),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,10 +374,10 @@ class _ProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(color: colors.outlineVariant.withValues(alpha: .55)),
       ),
       child: child,
@@ -379,10 +393,10 @@ class _PrivacyNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .08),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
