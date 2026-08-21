@@ -1,295 +1,820 @@
-import 'package:flutter/material.dart';
+// HomeScreen for MedStore - Medicine Delivery App
+// Theme-aware home screen for MedStore.
 
+import 'package:flutter/material.dart';
 import '../app/route_paths.dart';
+import '../controllers/cart_controller.dart';
 import '../data/demo_medicines.dart';
-import '../widgets/common_widgets.dart';
+import '../widgets/home_theme.dart';
+import '../widgets/home_widgets.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, this.onOpenStore});
+  const HomeScreen({super.key, this.onOpenStore, this.onSelectTab});
 
   final VoidCallback? onOpenStore;
+  final ValueChanged<int>? onSelectTab;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
+    final palette = HomeTheme.of(context);
     return Scaffold(
-      body: Stack(
-        children: [
-          const DecorativeBackdrop(style: BackdropStyle.mint),
-          SafeArea(
-            top: true,
-            bottom: false,
-            left: false,
-            right: false,
-            child: ScrollTopHide(
-              child: ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('MedStoreAI', style: textTheme.titleLarge),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Good care starts here.',
-                              style: textTheme.bodyMedium,
-                            ),
-                          ],
-                        ),
+      backgroundColor: palette.background,
+      body: SafeArea(
+        top: true,
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: _buildHeader(context)),
+                    _buildIconButtonWithBadge(
+                      context: context,
+                      icon: Icons.notifications_outlined,
+                      tooltip: 'Notifications',
+                      badgeLabel: '2',
+                      badgeColor: palette.primary,
+                      onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('No new notifications.')),
                       ),
-                      IconButton(
-                        tooltip: 'My profile',
-                        icon: const Icon(Icons.account_circle_outlined),
-                        onPressed: () => Navigator.pushNamed(
-                          context,
-                          RoutePaths.patientProfile,
-                        ),
-                      ),
-                      CartIconButton(
-                        onPressed: () =>
-                            Navigator.pushNamed(context, RoutePaths.cart),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  _HomeHeroRedesign(
-                    onSearch: () =>
-                        Navigator.pushNamed(context, RoutePaths.search),
-                    onDoctor: () =>
-                        Navigator.pushNamed(context, RoutePaths.doctorList),
-                  ),
-                  const SizedBox(height: 16),
-                  GestureDetector(
-                    onTap:
-                        onOpenStore ??
-                        () => Navigator.pushNamed(context, RoutePaths.list),
-                    child: const SearchBarCard(),
-                  ),
-                  const SizedBox(height: 16),
-                  Text('Care services', style: textTheme.titleLarge),
-                  const SizedBox(height: 12),
-                  GridView.count(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: 1.05,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    children: [
-                      _HomeServiceCard(
-                        icon: Icons.medical_services_outlined,
-                        title: 'Doctors',
-                        subtitle: 'View available doctors',
-                        onTap: () =>
-                            Navigator.pushNamed(context, RoutePaths.doctorList),
-                      ),
-                      _HomeServiceCard(
-                        icon: Icons.chat_bubble_outline,
-                        title: 'Chats',
-                        subtitle: 'Open doctor chats',
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          RoutePaths.doctorChats,
-                        ),
-                      ),
-                      _HomeServiceCard(
-                        icon: Icons.local_hospital_outlined,
-                        title: 'Offline Visit',
-                        subtitle: 'Book in-clinic visit',
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          RoutePaths.offlineVisit,
-                        ),
-                      ),
-                      _HomeServiceCard(
-                        icon: Icons.picture_as_pdf_outlined,
-                        title: 'Prescriptions',
-                        subtitle: 'View PDF prescriptions',
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          RoutePaths.doctorPrescriptions,
-                        ),
-                      ),
-                      _HomeServiceCard(
-                        icon: Icons.document_scanner_outlined,
-                        title: 'Scan Rx',
-                        subtitle: 'AI scan to digital',
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          RoutePaths.prescriptionScanner,
-                        ),
-                      ),
-                      _HomeServiceCard(
-                        icon: Icons.local_shipping_outlined,
-                        title: 'Track Orders',
-                        subtitle: 'Live order status',
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          RoutePaths.orderTracking,
-                        ),
-                      ),
-                      _HomeServiceCard(
-                        icon: Icons.receipt_long_outlined,
-                        title: 'My Orders',
-                        subtitle: 'Order history',
-                        onTap: () =>
-                            Navigator.pushNamed(context, RoutePaths.orders),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Popular picks', style: textTheme.titleLarge),
-                      TextButton(
-                        onPressed: () =>
-                            Navigator.pushNamed(context, RoutePaths.list),
-                        child: const Text('Browse all'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    height: 220,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemBuilder: (context, index) {
-                        final medicine = demoMedicines[index];
-                        return SizedBox(
-                          width: 180,
-                          child: MedicineTile(
-                            medicine: medicine,
-                            compact: true,
-                            onTap: () => Navigator.pushNamed(
-                              context,
-                              RoutePaths.detail,
-                              arguments: medicine,
-                            ),
-                          ),
-                        );
-                      },
-                      separatorBuilder: (_, _) => const SizedBox(width: 14),
-                      itemCount: 4,
                     ),
-                  ),
-                  const SizedBox(height: 18),
-                  RoundedCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Today checklist', style: textTheme.titleLarge),
-                        const SizedBox(height: 10),
-                        const BulletLine(
-                          text: 'Take morning medicines after breakfast.',
-                        ),
-                        const BulletLine(
-                          text:
-                              'Upload latest prescription to keep records updated.',
-                        ),
-                        const BulletLine(
-                          text:
-                              'Schedule follow-up if symptoms continue for 2+ days.',
-                        ),
-                      ],
+                    IconButton(
+                      tooltip: 'My profile',
+                      icon: Icon(
+                        Icons.account_circle_outlined,
+                        color: palette.textPrimary,
+                      ),
+                      onPressed: () => Navigator.pushNamed(
+                        context,
+                        RoutePaths.patientProfile,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 18),
-                  InfoBanner(
-                    title: 'Need quick help?',
-                    subtitle:
-                        'Chat with a doctor, get care guidance, and book visits in minutes.',
-                    actionLabel: 'Open doctor care',
-                    onPressed: () =>
-                        Navigator.pushNamed(context, RoutePaths.doctorList),
-                  ),
-                  const SizedBox(height: 20),
-                ],
+                    _buildIconButtonWithBadge(
+                      context: context,
+                      icon: Icons.shopping_bag_outlined,
+                      tooltip: 'Cart',
+                      badgeLabel:
+                          CartScope.maybeOf(context)?.itemCount.toString() ??
+                          '0',
+                      badgeColor: palette.primary,
+                      onTap: () =>
+                          Navigator.pushNamed(context, RoutePaths.cart),
+                    ),
+                  ],
+                ),
               ),
             ),
+
+            // Search bar
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 16,
+                ),
+                child: _buildSearchBar(context),
+              ),
+            ),
+
+            // Quick actions row (4 columns)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _buildQuickActions(context),
+              ),
+            ),
+
+            // Promo banner carousel
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 20,
+                ),
+                child: _buildPromoCarousel(context),
+              ),
+            ),
+
+            // Category grid (5 columns x 2 rows)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _buildCategoryGrid(context),
+              ),
+            ),
+
+            // AI Assistant promo card
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 20,
+                ),
+                child: AIAssistantPromoCard(onTap: () => onSelectTab?.call(3)),
+              ),
+            ),
+
+            // Trending Medicines section
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _buildTrendingMedicines(context),
+              ),
+            ),
+
+            // Bottom promo cards row
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 20,
+                ),
+                child: _buildBottomPromoCards(context),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Header with greeting, location, and delivery time
+  Widget _buildHeader(BuildContext context) {
+    final palette = HomeTheme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Line 1: "Good morning," + "Soumyadeep 👋"
+        FittedBox(
+          alignment: Alignment.centerLeft,
+          fit: BoxFit.scaleDown,
+          child: RichText(
+            text: TextSpan(
+              children: [
+                TextSpan(
+                  text: 'Good morning, ',
+                  style: TextStyle(
+                    color: palette.textSecondary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                TextSpan(
+                  text: 'Soumyadeep 👋',
+                  style: TextStyle(
+                    color: palette.textPrimary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+
+        // Line 2: Location pin + "Kolkata, West Bengal" + chevron
+        FittedBox(
+          alignment: Alignment.centerLeft,
+          fit: BoxFit.scaleDown,
+          child: Row(
+            children: [
+              Icon(
+                Icons.location_on_rounded,
+                color: palette.textSecondary,
+                size: 18,
+              ),
+              SizedBox(width: 4),
+              Text(
+                'Kolkata, West Bengal',
+                style: TextStyle(color: palette.textPrimary, fontSize: 14),
+              ),
+              SizedBox(width: 4),
+              Icon(
+                Icons.keyboard_arrow_down,
+                color: palette.textSecondary,
+                size: 20,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+
+        // Line 3: Scooter + "Deliver in" + "22 mins"
+        FittedBox(
+          alignment: Alignment.centerLeft,
+          fit: BoxFit.scaleDown,
+          child: Row(
+            children: [
+              Icon(
+                Icons.local_shipping,
+                color: palette.textSecondary,
+                size: 18,
+              ),
+              SizedBox(width: 4),
+              Text(
+                'Deliver in ',
+                style: TextStyle(color: palette.textSecondary, fontSize: 14),
+              ),
+              Text(
+                '22 mins',
+                style: TextStyle(
+                  color: palette.primary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Build icon button with badge
+  Widget _buildIconButtonWithBadge({
+    required BuildContext context,
+    required IconData icon,
+    required String badgeLabel,
+    required Color badgeColor,
+    required VoidCallback onTap,
+    String? tooltip,
+  }) {
+    final palette = HomeTheme.of(context);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        IconButton(
+          tooltip: tooltip,
+          icon: Icon(icon, color: palette.textPrimary),
+          onPressed: onTap,
+        ),
+        // Orange badge
+        Positioned(
+          right: 6,
+          top: 6,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              color: badgeColor,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              badgeLabel,
+              style: TextStyle(
+                color: palette.onPrimary,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Search bar with mint-green border/glow
+  Widget _buildSearchBar(BuildContext context) {
+    final palette = HomeTheme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      decoration: BoxDecoration(
+        color: palette.card,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+          color: palette.primary.withValues(alpha: 0.5),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.search, color: palette.textSecondary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: TextField(
+              decoration: InputDecoration(
+                hintText: 'Search medicines, doctors, symptoms...',
+                hintStyle: TextStyle(color: palette.textSecondary),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+              ),
+            ),
+          ),
+          // Mic icon
+          IconButton(
+            tooltip: 'Voice search',
+            icon: Icon(Icons.mic, color: palette.textSecondary),
+            onPressed: () {},
+            constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+            padding: EdgeInsets.zero,
+          ),
+          // Scan/frame icon
+          IconButton(
+            tooltip: 'Scan prescription',
+            icon: Icon(Icons.qr_code_scanner, color: palette.textSecondary),
+            onPressed: () =>
+                Navigator.pushNamed(context, RoutePaths.prescriptionScanner),
+            constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+            padding: EdgeInsets.zero,
           ),
         ],
       ),
     );
   }
-}
 
-class _HomeHeroRedesign extends StatelessWidget {
-  const _HomeHeroRedesign({required this.onSearch, required this.onDoctor});
+  /// Quick actions row (4 columns, rounded-square badges)
+  Widget _buildQuickActions(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: BuildQuickActionCard(
+            icon: Icons.camera_alt_outlined,
+            label: 'Upload\nPrescription',
+            color: HomeTheme.uploadPrescriptionBadge,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: BuildQuickActionCard(
+            icon: Icons.medical_services_outlined,
+            label: 'Consult\nDoctor',
+            color: HomeTheme.consultDoctorBadge,
+            onTap: () => Navigator.pushNamed(context, RoutePaths.doctorList),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: BuildQuickActionCard(
+            icon: Icons.smart_toy_outlined,
+            label: 'Ask\nMedStore AI',
+            color: HomeTheme.askAiBadge,
+            onTap: () => Navigator.pushNamed(context, RoutePaths.doctorChat),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: BuildQuickActionCard(
+            icon: Icons.refresh_outlined,
+            label: 'Reorder\nMedicines',
+            color: HomeTheme.reorderBadge,
+          ),
+        ),
+      ],
+    );
+  }
 
-  final VoidCallback onSearch;
-  final VoidCallback onDoctor;
+  /// Promo banner carousel (horizontal swipeable)
+  Widget _buildPromoCarousel(BuildContext context) {
+    final promos = [
+      _buildPromoContent(context),
+      _buildSecondPromoContent(context),
+      _buildThirdPromoContent(context),
+    ];
 
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    return SizedBox(
+      height: 220,
+      child: PageView.builder(
+        itemCount: promos.length,
+        itemBuilder: (context, index) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: promos[index],
+          );
+        },
+      ),
+    );
+  }
+
+  /// Second promo content for carousel
+  Widget _buildSecondPromoContent(BuildContext context) {
+    final palette = HomeTheme.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0E766E), Color(0xFF58C9B5)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        color: palette.primary,
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: palette.onPrimary, width: 1),
+            ),
+            child: Text(
+              'EXCLUSIVE',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: palette.onPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
           Text(
-            'Order meds and consult doctors in one place',
-            style: textTheme.titleLarge?.copyWith(
-              color: Colors.white,
-              fontSize: 26,
+            '50% OFF',
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              color: palette.onPrimary,
+              fontWeight: FontWeight.w900,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            'Fast search, verified pharmacies, and trusted doctor support.',
-            style: textTheme.bodyMedium?.copyWith(
-              color: Colors.white.withValues(alpha: 0.9),
+            'On Lab Tests',
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: palette.onPrimary),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: palette.onPrimary.withValues(alpha: 0.3),
+                  ),
+                ),
+                child: Text(
+                  'Use code:',
+                  style: TextStyle(color: palette.onPrimary),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: palette.onPrimary),
+                ),
+                child: Text(
+                  'LAB50',
+                  style: TextStyle(
+                    color: palette.onPrimary,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Third promo content for carousel
+  Widget _buildThirdPromoContent(BuildContext context) {
+    final palette = HomeTheme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: palette.primary,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: palette.onPrimary, width: 1),
+            ),
+            child: Text(
+              'NEW USER',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: palette.onPrimary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           const SizedBox(height: 12),
-          const Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _HeroTag(label: 'Same-day delivery'),
-              _HeroTag(label: 'Verified doctors'),
-              _HeroTag(label: 'Secure records'),
-            ],
+          Text(
+            '₹100 OFF',
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              color: palette.onPrimary,
+              fontWeight: FontWeight.w900,
+            ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
+          Text(
+            'On First Order',
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: palette.onPrimary),
+          ),
+          const SizedBox(height: 16),
           Row(
             children: [
-              Expanded(
-                child: FilledButton(
-                  onPressed: onSearch,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: const Color(0xFF0E766E),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: palette.onPrimary.withValues(alpha: 0.3),
                   ),
-                  child: const Text('Search medicines'),
+                ),
+                child: Text(
+                  'Use code:',
+                  style: TextStyle(color: palette.onPrimary),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: SecondaryButton(
-                  label: 'Find doctors',
-                  onPressed: onDoctor,
-                  inverted: true,
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: palette.onPrimary),
+                ),
+                child: Text(
+                  'WELCOME100',
+                  style: TextStyle(
+                    color: palette.onPrimary,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Category grid (5 columns x 2 rows)
+  Widget _buildCategoryGrid(BuildContext context) {
+    final palette = HomeTheme.of(context);
+    // Row 1: 5 categories
+    final row1 = [
+      {
+        'icon': Icons.medication,
+        'label': 'Medicines',
+        'color': HomeTheme.medicinesIconColor,
+      },
+      {
+        'icon': Icons.person_2,
+        'label': 'Doctors',
+        'color': HomeTheme.doctorsIconColor,
+      },
+      {
+        'icon': Icons.science,
+        'label': 'Lab\nTests',
+        'color': HomeTheme.labTestsIconColor,
+      },
+      {
+        'icon': Icons.favorite,
+        'label': 'Wellness',
+        'color': HomeTheme.wellnessIconColor,
+      },
+      {
+        'icon': Icons.baby_changing_station,
+        'label': 'Baby\nCare',
+        'color': HomeTheme.babyCareIconColor,
+      },
+    ];
+
+    // Row 2: 5 categories
+    final row2 = [
+      {
+        'icon': Icons.touch_app,
+        'label': 'Skin Care',
+        'color': HomeTheme.skinCareIconColor,
+      },
+      {
+        'icon': Icons.local_florist,
+        'label': 'Ayurveda',
+        'color': HomeTheme.ayurvedaIconColor,
+      },
+      {
+        'icon': Icons.local_hospital,
+        'label': 'Health\nProducts',
+        'color': HomeTheme.healthProductsIconColor,
+      },
+      {
+        'icon': Icons.apple,
+        'label': 'Nutrition',
+        'color': HomeTheme.nutritionIconColor,
+      },
+      {
+        'icon': Icons.local_drink,
+        'label': 'Personal\nCare',
+        'color': HomeTheme.personalCareIconColor,
+      },
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Categories',
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(color: palette.textPrimary),
+        ),
+        const SizedBox(height: 12),
+        // Row 1
+        Wrap(
+          spacing: 0,
+          runSpacing: 12,
+          children: row1.map((item) {
+            return BuildCategoryItem(
+              icon: item['icon'] as IconData,
+              label: item['label'] as String,
+              color: item['color'] as Color,
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 16),
+        // Row 2
+        Wrap(
+          spacing: 0,
+          runSpacing: 12,
+          children: row2.map((item) {
+            return BuildCategoryItem(
+              icon: item['icon'] as IconData,
+              label: item['label'] as String,
+              color: item['color'] as Color,
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  /// Trending Medicines section (horizontal scrollable)
+  Widget _buildTrendingMedicines(BuildContext context) {
+    final palette = HomeTheme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Trending Medicines',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: palette.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pushNamed(context, RoutePaths.list),
+              style: TextButton.styleFrom(foregroundColor: palette.primary),
+              child: const Text('View all >'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 200,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: demoMedicines.length,
+            separatorBuilder: (_, index) => const SizedBox(width: 16),
+            itemBuilder: (context, index) {
+              final medicine = demoMedicines[index];
+              return BuildProductCardWithDiscount(
+                name: medicine.name,
+                strength: medicine.strength,
+                price: medicine.price * 0.7, // Simulated discount
+                originalPrice: medicine.price,
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  RoutePaths.detail,
+                  arguments: medicine,
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Bottom promo cards row (3 cards + 1 circular robot shortcut)
+  Widget _buildBottomPromoCards(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // First promo card: Doctor Consultation
+        BuildBottomPromoCard(
+          title: 'Book Doctor Consultation',
+          subtitle: '/ Starting at ₹199',
+          onTap: () => Navigator.pushNamed(context, RoutePaths.consult),
+        ),
+        const SizedBox(height: 12),
+        // Second promo card: Lab Tests
+        BuildBottomPromoCard(title: 'Lab Tests', subtitle: '/ Upto 60% OFF'),
+        const SizedBox(height: 12),
+        // Third promo card with floating AI button
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            BuildBottomPromoCard(
+              title: 'Health Packages',
+              subtitle: '/ Starting at ₹699',
+            ),
+            // Floating circular mint-green button with robot icon
+            const Positioned(right: 12, bottom: 0, child: _FloatingAiButton()),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Helper to build promo content
+  Widget _buildPromoContent(BuildContext context) {
+    final palette = HomeTheme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: palette.primary,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // "FLAT" pill badge
+          Align(
+            alignment: Alignment.topLeft,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: palette.onPrimary, width: 1),
+              ),
+              child: Text(
+                'FLAT',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: palette.onPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          // "20% OFF"
+          Text(
+            '20% OFF',
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              color: palette.onPrimary,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 8),
+          // "On all medicines"
+          Text(
+            'On all medicines',
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: palette.onPrimary),
+          ),
+          const SizedBox(height: 16),
+          // "Use code: MED20"
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: palette.onPrimary.withValues(alpha: 0.3),
+                  ),
+                ),
+                child: Text(
+                  'Use code:',
+                  style: TextStyle(color: palette.onPrimary),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: palette.onPrimary),
+                ),
+                child: Text(
+                  'MED20',
+                  style: TextStyle(
+                    color: palette.onPrimary,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
             ],
@@ -300,70 +825,57 @@ class _HomeHeroRedesign extends StatelessWidget {
   }
 }
 
-class _HeroTag extends StatelessWidget {
-  const _HeroTag({required this.label});
-
-  final String label;
+/// Floating AI button
+class _FloatingAiButton extends StatelessWidget {
+  const _FloatingAiButton();
 
   @override
   Widget build(BuildContext context) {
+    final palette = HomeTheme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: Colors.white,
-          fontWeight: FontWeight.w600,
-        ),
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(color: palette.primary, shape: BoxShape.circle),
+      child: Center(
+        child: Icon(Icons.smart_toy, color: palette.onPrimary, size: 24),
       ),
     );
   }
 }
 
-class _HomeServiceCard extends StatelessWidget {
-  const _HomeServiceCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
+/// Custom bottom navigation for MedStore
+class MedStoreBottomNav extends StatelessWidget {
+  const MedStoreBottomNav({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: RoundedCard(
-          borderColor: const Color(0xFF0E7A6B),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, color: scheme.primary),
-              const Spacer(),
-              Text(
-                title,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 4),
-              Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-            ],
+    final palette = HomeTheme.of(context);
+    return Container(
+      height: 70,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: palette.card,
+        shape: BoxShape.rectangle,
+        borderRadius: BorderRadius.all(Radius.circular(36)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: const [
+          BuildBottomNavItem(icon: Icons.home, label: 'Home', isActive: true),
+          BuildBottomNavItem(
+            icon: Icons.medical_services_outlined,
+            label: 'Medicines',
           ),
-        ),
+          BuildBottomNavItem(
+            icon: Icons.document_scanner_outlined,
+            label: 'Consult',
+          ),
+          BuildBottomNavItem(
+            icon: Icons.receipt_long_outlined,
+            label: 'Orders',
+          ),
+          BuildBottomNavItem(icon: Icons.smart_toy_outlined, label: 'AI'),
+        ],
       ),
     );
   }
