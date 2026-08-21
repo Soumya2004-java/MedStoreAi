@@ -65,11 +65,6 @@ class _DoctorListScreenState extends State<DoctorListScreen> {
               children: [
                 Row(
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                    const SizedBox(width: 4),
                     Text(
                       'Doctor list',
                       style: Theme.of(context).textTheme.titleLarge,

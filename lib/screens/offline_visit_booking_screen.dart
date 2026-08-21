@@ -192,11 +192,6 @@ class _OfflineVisitBookingScreenState extends State<OfflineVisitBookingScreen> {
               children: [
                 Row(
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                    const SizedBox(width: 4),
                     Text('Book Offline Visit', style: textTheme.titleLarge),
                   ],
                 ),

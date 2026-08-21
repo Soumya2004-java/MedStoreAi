@@ -6,6 +6,7 @@ import '../controllers/cart_controller.dart';
 import '../models/medicine.dart';
 import 'store_category_screen.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/medicine_details/medicine_image.dart';
 
 class MedicineListScreen extends StatefulWidget {
   const MedicineListScreen({super.key});
@@ -827,10 +828,10 @@ class _ProductCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   alignment: Alignment.center,
-                  child: Icon(
-                    Icons.medication,
-                    size: 34,
-                    color: scheme.primary,
+                  child: MedicineImage(
+                    medicine: medicine,
+                    size: 68,
+                    hero: true,
                   ),
                 ),
               ),

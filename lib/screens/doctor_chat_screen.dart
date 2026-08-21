@@ -145,10 +145,6 @@ class _DoctorChatScreenState extends State<DoctorChatScreen> {
                   ),
                   child: Row(
                     children: [
-                      IconButton(
-                        icon: const Icon(Icons.arrow_back),
-                        onPressed: () => Navigator.pop(context),
-                      ),
                       CircleAvatar(
                         radius: 18,
                         backgroundColor: widget.doctor.avatarColor,

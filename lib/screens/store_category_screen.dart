@@ -5,6 +5,7 @@ import '../controllers/cart_controller.dart';
 import '../data/demo_medicines.dart';
 import '../models/medicine.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/medicine_details/medicine_image.dart';
 
 class StoreCategoryArgs {
   const StoreCategoryArgs({required this.title, this.category});
@@ -75,10 +76,6 @@ class _StoreCategoryScreenState extends State<StoreCategoryScreen> {
                   children: [
                     Row(
                       children: [
-                        IconButton(
-                          onPressed: () => Navigator.pop(context),
-                          icon: Icon(Icons.arrow_back, color: scheme.onPrimary),
-                        ),
                         Expanded(
                           child: Text(
                             widget.args.title,
@@ -194,10 +191,10 @@ class _CategoryProductCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   alignment: Alignment.center,
-                  child: Icon(
-                    Icons.medication,
-                    size: 34,
-                    color: scheme.primary,
+                  child: MedicineImage(
+                    medicine: medicine,
+                    size: 68,
+                    hero: true,
                   ),
                 ),
               ),

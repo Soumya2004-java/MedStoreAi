@@ -328,14 +328,19 @@ class AIAssistantPromoCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Speech bubble icon near the robot
           Row(
             children: [
-              Icon(Icons.chat_rounded, color: palette.primary, size: 24),
+              Image.asset(
+                'assets/Images/9915d019-fcc6-4eca-824d-673349fbb8b3.png',
+                width: 32,
+                height: 32,
+                fit: BoxFit.contain,
+                semanticLabel: 'Medin AI',
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'MedStore AI Assistant',
+                  'Medin AI Assistant',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(

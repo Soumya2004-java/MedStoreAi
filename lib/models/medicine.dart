@@ -17,6 +17,8 @@ class Medicine {
     required this.highlights,
     required this.directions,
     required this.color,
+    this.imageUrl,
+    this.imageAsset,
   });
 
   final String id;
@@ -35,6 +37,12 @@ class Medicine {
   final List<String> directions;
   final Color color;
 
+  /// Optional backend or CDN image. The UI falls back gracefully when absent.
+  final String? imageUrl;
+
+  /// Optional packaged product image for offline catalogues.
+  final String? imageAsset;
+
   factory Medicine.fromJson(Map<String, dynamic> json) {
     return Medicine(
       id: (json['id'] ?? '').toString(),
@@ -52,6 +60,8 @@ class Medicine {
       highlights: _toStringList(json['highlights']),
       directions: _toStringList(json['directions']),
       color: _parseColor(json['color']),
+      imageUrl: (json['imageUrl'] ?? json['image_url'])?.toString(),
+      imageAsset: (json['imageAsset'] ?? json['image_asset'])?.toString(),
     );
   }
 

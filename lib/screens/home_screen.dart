@@ -87,6 +87,13 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
 
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+                child: _buildHealthTrackerSection(context),
+              ),
+            ),
+
             // Promo banner carousel
             SliverToBoxAdapter(
               child: Padding(
@@ -113,7 +120,7 @@ class HomeScreen extends StatelessWidget {
                   horizontal: 16,
                   vertical: 20,
                 ),
-                child: AIAssistantPromoCard(onTap: () => onSelectTab?.call(3)),
+                child: AIAssistantPromoCard(onTap: () => onSelectTab?.call(4)),
               ),
             ),
 
@@ -368,21 +375,109 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildHealthTrackerSection(BuildContext context) {
+    final palette = HomeTheme.of(context);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => onSelectTab?.call(3),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: palette.primary.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: palette.primary.withValues(alpha: 0.25)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: HomeTheme.healthTrackerBadge,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.monitor_heart_outlined,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Health Tracker',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: palette.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Keep an eye on your daily health goals.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.arrow_forward_ios, size: 16, color: palette.primary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   /// Promo banner carousel (horizontal swipeable)
   Widget _buildPromoCarousel(BuildContext context) {
     final promos = [
-      _buildPromoContent(context),
-      _buildSecondPromoContent(context),
-      _buildThirdPromoContent(context),
+      _buildOfferBanner(
+        context,
+        imagePath: 'assets/Images/img_1.png',
+        eyebrow: 'EVERYDAY WELLNESS',
+        title: '20% OFF',
+        subtitle: 'On all medicines',
+        code: 'MED20',
+        colors: const [Color(0xFF0C6856), Color(0xFF27A98D)],
+        onTap: onOpenStore,
+      ),
+      _buildOfferBanner(
+        context,
+        imagePath: 'assets/Images/img_2.png',
+        eyebrow: 'NEW MEMBER OFFER',
+        title: '₹100 OFF',
+        subtitle: 'On your first order',
+        code: 'WELCOME100',
+        colors: const [Color(0xFF145747), Color(0xFF2A9D82)],
+        onTap: onOpenStore,
+      ),
+      _buildOfferBanner(
+        context,
+        imagePath: 'assets/Images/img_3.png',
+        eyebrow: 'HEALTH CHECKS',
+        title: 'UP TO 50% OFF',
+        subtitle: 'On selected lab tests',
+        code: 'LAB50',
+        colors: const [Color(0xFF164A74), Color(0xFF2788B9)],
+        onTap: () => Navigator.pushNamed(context, RoutePaths.consult),
+      ),
     ];
 
     return SizedBox(
-      height: 220,
+      height: 232,
       child: PageView.builder(
+        padEnds: false,
         itemCount: promos.length,
         itemBuilder: (context, index) {
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
+            padding: EdgeInsets.only(
+              right: index == promos.length - 1 ? 0 : 12,
+            ),
             child: promos[index],
           );
         },
@@ -390,7 +485,147 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildOfferBanner(
+    BuildContext context, {
+    required String imagePath,
+    required String eyebrow,
+    required String title,
+    required String subtitle,
+    required String code,
+    required List<Color> colors,
+    VoidCallback? onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: onTap,
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: colors,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: colors.first.withValues(alpha: .25),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                top: -30,
+                right: -26,
+                child: Container(
+                  width: 164,
+                  height: 164,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: .10),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: -10,
+                bottom: -2,
+                width: 170,
+                height: 190,
+                child: Image.asset(imagePath, fit: BoxFit.contain),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 124, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: .16),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: .30),
+                        ),
+                      ),
+                      child: Text(
+                        eyebrow,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: .5,
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      title,
+                      maxLines: 1,
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -.5,
+                          ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Colors.white.withValues(alpha: .88),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'Use code',
+                          style: TextStyle(color: Colors.white, fontSize: 12),
+                        ),
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            code,
+                            style: TextStyle(
+                              color: colors.first,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   /// Second promo content for carousel
+  // ignore: unused_element
   Widget _buildSecondPromoContent(BuildContext context) {
     final palette = HomeTheme.of(context);
     return Container(
@@ -473,6 +708,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   /// Third promo content for carousel
+  // ignore: unused_element
   Widget _buildThirdPromoContent(BuildContext context) {
     final palette = HomeTheme.of(context);
     return Container(
@@ -736,6 +972,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   /// Helper to build promo content
+  // ignore: unused_element
   Widget _buildPromoContent(BuildContext context) {
     final palette = HomeTheme.of(context);
     return Container(

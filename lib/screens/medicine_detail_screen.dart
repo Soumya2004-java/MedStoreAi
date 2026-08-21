@@ -4,257 +4,393 @@ import '../app/route_paths.dart';
 import '../controllers/cart_controller.dart';
 import '../models/medicine.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/medicine_details/medicine_detail_components.dart';
+import '../widgets/medicine_details/medicine_image.dart';
 
-class MedicineDetailScreen extends StatelessWidget {
-  const MedicineDetailScreen({super.key, required this.medicine});
+/// One reusable medicine-details UI for every [Medicine] in the catalogue.
+class MedicineDetailsPage extends StatelessWidget {
+  const MedicineDetailsPage({super.key, required this.medicine});
 
   final Medicine medicine;
 
   @override
   Widget build(BuildContext context) {
-    final cart = CartScope.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final features = medicineFeatures(medicine);
+    final highlights = medicineHighlights(medicine);
+
     return Scaffold(
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(14, 8, 14, 14),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: scheme.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: scheme.outlineVariant),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 16,
-                offset: const Offset(0, 8),
-              ),
-            ],
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      bottomNavigationBar: MedicinePurchaseBar(medicine: medicine),
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            automaticallyImplyLeading: false,
+            pinned: false,
+            expandedHeight: 330,
+            backgroundColor: isDark ? colors.surface : colors.surfaceContainer,
+            surfaceTintColor: Colors.transparent,
+            flexibleSpace: FlexibleSpaceBar(
+              collapseMode: CollapseMode.pin,
+              background: MedicineHero(medicine: medicine),
+            ),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: scheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Price',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      Text(
-                        formatPrice(medicine.price),
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ],
+          SliverToBoxAdapter(
+            child: Transform.translate(
+              offset: const Offset(0, -22),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 18),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).scaffoldBackgroundColor,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(28),
                   ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => Navigator.pushNamed(
-                    context,
-                    RoutePaths.added,
-                    arguments: medicine,
-                  ),
-                  child: const Text('Buy now'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton(
-                  onPressed: () {
-                    cart.add(medicine);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('${medicine.name} added to cart')),
-                    );
-                  },
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(44),
-                    alignment: Alignment.center,
-                    textStyle: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      height: 1.1,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      medicine.name,
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -.35,
+                          ),
                     ),
-                  ),
-                  child: const Text(
-                    'Add to cart',
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    const SizedBox(height: 5),
+                    Text(
+                      '${medicine.category} · ${medicine.brand}',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 15),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        MedicineRating(
+                          rating: medicine.rating,
+                          reviews: medicine.reviews,
+                        ),
+                        MedicineBenefitTag(label: medicine.tag),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Text(
+                      medicine.description,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: colors.onSurfaceVariant,
+                        height: 1.48,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    MedicineFeatureGrid(features: features),
+                    const SizedBox(height: 28),
+                    MedicineHighlights(highlights: highlights),
+                    const SizedBox(height: 18),
+                    _DirectionsSection(directions: medicine.directions),
+                    const SizedBox(height: 102),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Backward-compatible route target. It delegates to [MedicineDetailsPage].
+class MedicineDetailScreen extends MedicineDetailsPage {
+  const MedicineDetailScreen({super.key, required super.medicine});
+}
+
+class MedicineHero extends StatelessWidget {
+  const MedicineHero({super.key, required this.medicine});
+  final Medicine medicine;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: isDark
+                  ? [colors.surface, colors.surfaceContainer]
+                  : [
+                      medicine.color.withValues(alpha: .22),
+                      colors.surfaceContainer,
+                    ],
+            ),
+          ),
+        ),
+        Positioned(
+          top: 76,
+          left: 10,
+          right: 10,
+          child: _MedicineGallery(medicine: medicine),
+        ),
+        SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Align(
+              alignment: Alignment.topRight,
+              child: _HeroButton(
+                tooltip: 'Share medicine',
+                icon: Icons.ios_share_rounded,
+                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Medicine details ready to share.'),
                   ),
                 ),
               ),
-            ],
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: 28,
+          left: 0,
+          right: 0,
+          child: Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: colors.surface.withValues(alpha: .86),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: colors.outlineVariant.withValues(alpha: .75),
+                ),
+              ),
+              child: Text(
+                medicine.tag,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: colors.onSurface,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MedicineGallery extends StatelessWidget {
+  const _MedicineGallery({required this.medicine});
+  final Medicine medicine;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      height: 218,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: isDark ? colors.surfaceContainerHigh : colors.surface,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+          color: isDark
+              ? colors.outlineVariant.withValues(alpha: .85)
+              : Colors.white.withValues(alpha: .8),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: medicine.color.withValues(alpha: isDark ? .16 : .20),
+            blurRadius: 32,
+            offset: const Offset(0, 16),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: medicine.color.withValues(alpha: isDark ? .13 : .10),
+          ),
+          child: Center(
+            child: MedicineImage(medicine: medicine, size: 196, hero: true),
           ),
         ),
       ),
-      body: Stack(
+    );
+  }
+}
+
+class _HeroButton extends StatelessWidget {
+  const _HeroButton({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+  });
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.surface.withValues(alpha: .88),
+      shape: const CircleBorder(),
+      child: IconButton(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+        padding: EdgeInsets.zero,
+        icon: Icon(icon, size: 17),
+      ),
+    );
+  }
+}
+
+class _DirectionsSection extends StatelessWidget {
+  const _DirectionsSection({required this.directions});
+  final List<String> directions;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainer,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: .75)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const DecorativeBackdrop(style: BackdropStyle.sunrise),
-          CustomScrollView(
-            slivers: [
-              SliverAppBar(
-                pinned: true,
-                expandedHeight: 240,
-                flexibleSpace: FlexibleSpaceBar(
-                  centerTitle: true,
-                  collapseMode: CollapseMode.pin,
-                  background: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          medicine.color,
-                          Theme.of(context).brightness == Brightness.dark
-                              ? Theme.of(context).colorScheme.surface
-                              : Colors.white,
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                    ),
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.only(bottom: 26),
-                        child: Hero(
-                          tag: 'medicine-${medicine.id}',
-                          child: Container(
-                            height: 88,
-                            width: 88,
-                            decoration: BoxDecoration(
-                              color:
-                                  Theme.of(context).brightness ==
-                                      Brightness.dark
-                                  ? Theme.of(context).colorScheme.surface
-                                  : Colors.white,
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.08),
-                                  blurRadius: 20,
-                                  offset: const Offset(0, 12),
-                                ),
-                              ],
-                            ),
-                            child: Icon(
-                              Icons.medication,
-                              size: 42,
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
-                          ),
-                        ),
-                      ),
+          Text(
+            'Directions & care',
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 9),
+          ...directions.map(
+            (direction) => Padding(
+              padding: const EdgeInsets.only(bottom: 7),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.check_circle_rounded,
+                    color: colors.primary,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      direction,
+                      style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ),
-                  title: Text(medicine.name),
-                  titlePadding: const EdgeInsets.only(bottom: 12),
-                ),
-                actions: [
-                  CartIconButton(
-                    onPressed: () =>
-                        Navigator.pushNamed(context, RoutePaths.cart),
-                  ),
-                  const SizedBox(width: 12),
                 ],
               ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        medicine.brand,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          RatingBadge(
-                            rating: medicine.rating,
-                            reviews: medicine.reviews,
-                          ),
-                          const SizedBox(width: 12),
-                          InfoChip(label: medicine.tag),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        medicine.description,
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
-                      const SizedBox(height: 20),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
-                        children: [
-                          InfoPill(label: medicine.strength),
-                          InfoPill(label: medicine.form),
-                          InfoPill(label: medicine.pack),
-                          InfoPill(label: medicine.category),
-                        ],
-                      ),
-                      const SizedBox(height: 22),
-                      Text(
-                        'Highlights',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 12),
-                      ...medicine.highlights.map(
-                        (item) => BulletLine(text: item),
-                      ),
-                      const SizedBox(height: 18),
-                      Text(
-                        'Directions',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 12),
-                      ...medicine.directions.map(
-                        (item) => BulletLine(text: item),
-                      ),
-                      const SizedBox(height: 18),
-                      Text(
-                        'Safety & storage',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 10),
-                      RoundedCard(
-                        child: Column(
-                          children: const [
-                            SummaryRow(
-                              label: 'Prescription',
-                              value: 'Not required',
-                            ),
-                            SummaryRow(
-                              label: 'Storage',
-                              value: 'Cool & dry place',
-                            ),
-                            SummaryRow(
-                              label: 'Return window',
-                              value: '10 days',
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 100),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class MedicinePurchaseBar extends StatelessWidget {
+  const MedicinePurchaseBar({super.key, required this.medicine});
+  final Medicine medicine;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final cart = CartScope.of(context);
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          border: Border(top: BorderSide(color: colors.outlineVariant)),
+          boxShadow: [
+            BoxShadow(
+              color: colors.shadow.withValues(alpha: .08),
+              blurRadius: 18,
+              offset: const Offset(0, -6),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 4,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('Price', style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    formatPrice(medicine.price),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  Text(
+                    'Inclusive of all taxes',
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 4,
+              child: OutlinedButton(
+                onPressed: () => Navigator.pushNamed(
+                  context,
+                  RoutePaths.added,
+                  arguments: medicine,
+                ),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                child: const Text('Buy now'),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              flex: 5,
+              child: FilledButton(
+                onPressed: () {
+                  cart.add(medicine);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('${medicine.name} added to cart')),
+                  );
+                },
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                child: const Text(
+                  'Add to cart',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

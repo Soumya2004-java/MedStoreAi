@@ -21,11 +21,6 @@ class DoctorPrescriptionsScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                    const SizedBox(width: 4),
                     Text(
                       'Prescription PDFs',
                       style: Theme.of(context).textTheme.titleLarge,

@@ -17,16 +17,6 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  static const List<String> _filters = [
-    'All',
-    'Pain Relief',
-    'Allergy',
-    'Immunity',
-    'Diabetes',
-    'Skin Care',
-    'Cold & Flu',
-  ];
-
   final TextEditingController _controller = TextEditingController();
   Timer? _queryDebounce;
   String _query = '';
@@ -88,7 +78,6 @@ class _SearchScreenState extends State<SearchScreen> {
                 leading: const Icon(Icons.grid_view_outlined),
                 title: const Text('Open full store'),
                 subtitle: const Text(
-
                   'Browse all products with deals and categories',
                 ),
                 onTap: () => Navigator.pop(context, 'store'),
@@ -109,10 +98,6 @@ class _SearchScreenState extends State<SearchScreen> {
       return;
     }
     if (action == 'store') {
-
-
-
-
       Navigator.pushNamed(context, RoutePaths.list);
     }
   }
@@ -121,6 +106,10 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final results = _filteredMedicines;
+    final filters = [
+      'All',
+      ...demoMedicines.map((medicine) => medicine.category).toSet(),
+    ];
     return Scaffold(
       bottomNavigationBar: AppBottomNav(
         currentIndex: 2,
@@ -191,7 +180,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 scrollDirection: Axis.horizontal,
                 itemBuilder: (context, index) {
-                  final label = _filters[index];
+                  final label = filters[index];
                   return ChoiceChip(
                     label: Text(label),
                     selected: _activeFilter == label,
@@ -205,7 +194,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   );
                 },
                 separatorBuilder: (context, index) => const SizedBox(width: 8),
-                itemCount: _filters.length,
+                itemCount: filters.length,
               ),
             ),
             const SizedBox(height: 12),

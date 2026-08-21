@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 import '../data/demo_doctors.dart';
 import '../models/doctor.dart';
@@ -68,7 +68,7 @@ class AppRoutes {
         return _buildRoute(settings, StoreCategoryScreen(args: args));
       case RoutePaths.detail:
         final medicine = settings.arguments as Medicine;
-        return _buildRoute(settings, MedicineDetailScreen(medicine: medicine));
+        return _buildRoute(settings, MedicineDetailsPage(medicine: medicine));
       case RoutePaths.added:
         final medicine = settings.arguments as Medicine;
         return _buildRoute(settings, AddToCartScreen(medicine: medicine));
@@ -130,30 +130,13 @@ class AppRoutes {
     }
   }
 
-  static PageRouteBuilder<dynamic> _buildRoute(
+  static CupertinoPageRoute<dynamic> _buildRoute(
     RouteSettings settings,
     Widget child,
   ) {
-    return PageRouteBuilder<dynamic>(
+    return CupertinoPageRoute<dynamic>(
       settings: settings,
-      pageBuilder: (context, animation, secondaryAnimation) => child,
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-        );
-        return FadeTransition(
-          opacity: curved,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 0.04),
-              end: Offset.zero,
-            ).animate(curved),
-            child: child,
-          ),
-        );
-      },
-      transitionDuration: const Duration(milliseconds: 420),
+      builder: (context) => child,
     );
   }
 }

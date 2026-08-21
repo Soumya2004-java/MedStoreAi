@@ -24,16 +24,7 @@ class WishlistScreen extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                    const SizedBox(width: 4),
-                    Text('Wishlist', style: textTheme.titleLarge),
-                  ],
-                ),
+                Row(children: [Text('Wishlist', style: textTheme.titleLarge)]),
                 const SizedBox(height: 10),
                 ...favorites.map(
                   (medicine) => Padding(

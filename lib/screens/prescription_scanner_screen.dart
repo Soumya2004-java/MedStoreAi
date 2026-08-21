@@ -80,11 +80,6 @@ class _PrescriptionScannerScreenState extends State<PrescriptionScannerScreen> {
               children: [
                 Row(
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                    const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         'AI Prescription Scanner',

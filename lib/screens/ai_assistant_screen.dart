@@ -45,7 +45,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       if (!mounted) return;
 
       // Update conversation ID if this was a new conversation
-      _conversationId ??= response.suggestions?.isNotEmpty == true ? 'new' : _conversationId;
+      _conversationId ??= response.suggestions?.isNotEmpty == true
+          ? 'new'
+          : _conversationId;
 
       setState(() {
         _messages.add(_ChatMessage(text: response.message, isUser: false));
@@ -55,10 +57,12 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _messages.add(_ChatMessage(
-          text: 'Sorry, I encountered an error. Please try again later.',
-          isUser: false,
-        ));
+        _messages.add(
+          _ChatMessage(
+            text: 'Sorry, I encountered an error. Please try again later.',
+            isUser: false,
+          ),
+        );
         _isLoading = false;
       });
       _scrollToBottom();
@@ -91,15 +95,14 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: colorScheme.surface,
+      backgroundColor: colorScheme.surfaceContainer,
       appBar: AppBar(
-        backgroundColor: colorScheme.surface,
+        automaticallyImplyLeading: false,
+        backgroundColor: colorScheme.surfaceContainer,
         titleSpacing: 20,
         title: Row(
           children: [
-            _MedinMark(color: colorScheme.primary),
-            const SizedBox(width: 10),
-            Text('Medin', style: theme.textTheme.titleLarge),
+            const _MedinBrandLogo(compact: true),
             const SizedBox(width: 6),
             Icon(Icons.keyboard_arrow_down_rounded, color: colorScheme.primary),
           ],
@@ -156,7 +159,6 @@ class _WelcomeState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final primary = theme.colorScheme.primary;
     const prompts = [
       (
         Icons.medication_outlined,
@@ -182,8 +184,8 @@ class _WelcomeState extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 560),
           child: Column(
             children: [
-              _MedinMark(color: primary, size: 58),
-              const SizedBox(height: 18),
+              const _MedinBrandLogo(),
+              const SizedBox(height: 20),
               Text(
                 'How can Medin help?',
                 textAlign: TextAlign.center,
@@ -468,12 +470,6 @@ class _Composer extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            'Medin can make mistakes. Check important health information with a qualified professional.',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
         ],
       ),
     );
@@ -499,6 +495,34 @@ class _MedinMark extends StatelessWidget {
         Icons.auto_awesome_rounded,
         color: Theme.of(context).colorScheme.onPrimary,
         size: size * .56,
+      ),
+    );
+  }
+}
+
+class _MedinBrandLogo extends StatelessWidget {
+  const _MedinBrandLogo({this.compact = false});
+
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = compact ? 38.0 : 146.0;
+    final width = compact ? 80.0 : 220.0;
+    return Semantics(
+      image: true,
+      label: 'Medin AI health assistant logo',
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(compact ? 10 : 22),
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: Image.asset(
+            'assets/Images/469aa4d2-8e1f-4a81-b94d-a54416da43cb.png',
+            fit: compact ? BoxFit.cover : BoxFit.contain,
+            alignment: compact ? const Alignment(0.42, 0.12) : Alignment.center,
+          ),
+        ),
       ),
     );
   }

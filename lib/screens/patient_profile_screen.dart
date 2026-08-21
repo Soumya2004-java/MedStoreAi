@@ -52,6 +52,7 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
     return Scaffold(
       backgroundColor: colors.surface,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         backgroundColor: colors.surface,
         titleSpacing: 8,
         shape: const RoundedRectangleBorder(
@@ -93,7 +94,9 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Full name',
                         prefixIcon: Icon(Icons.person_outline),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(16)),
+                        ),
                         filled: true,
                       ),
                       onChanged: (_) => setState(() {}),
@@ -111,7 +114,11 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                             decoration: const InputDecoration(
                               labelText: 'Age',
                               prefixIcon: Icon(Icons.cake_outlined),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(16),
+                                ),
+                              ),
                               filled: true,
                             ),
                             validator: (value) {
@@ -130,13 +137,26 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                             decoration: const InputDecoration(
                               labelText: 'Gender',
                               prefixIcon: Icon(Icons.wc_outlined),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(16),
+                                ),
+                              ),
                               filled: true,
                             ),
                             items: const [
-                              DropdownMenuItem(value: 'Male', child: Text('Male')),
-                              DropdownMenuItem(value: 'Female', child: Text('Female')),
-                              DropdownMenuItem(value: 'Trans', child: Text('Trans')),
+                              DropdownMenuItem(
+                                value: 'Male',
+                                child: Text('Male'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'Female',
+                                child: Text('Female'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'Trans',
+                                child: Text('Trans'),
+                              ),
                             ],
                             onChanged: (value) {
                               if (value != null) {
@@ -154,7 +174,9 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Phone number',
                         prefixIcon: Icon(Icons.phone_outlined),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(16)),
+                        ),
                         filled: true,
                       ),
                       validator: (value) => (value ?? '').trim().length < 10
@@ -172,7 +194,9 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                         hintText: 'House number, street, city',
                         prefixIcon: Icon(Icons.location_on_outlined),
                         alignLabelWithHint: true,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(16)),
+                        ),
                         filled: true,
                       ),
                       validator: (value) => (value ?? '').trim().length < 8
@@ -201,7 +225,9 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                         'Allergies, current medicines, conditions, and relevant procedures',
                     alignLabelWithHint: true,
                     prefixIcon: Icon(Icons.medical_information_outlined),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(16)),
+                    ),
                     filled: true,
                   ),
                   validator: (value) => (value ?? '').trim().isEmpty
@@ -225,7 +251,9 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Contact name',
                         prefixIcon: Icon(Icons.person_pin_outlined),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(16)),
+                        ),
                         filled: true,
                       ),
                       validator: (value) => (value ?? '').trim().length < 2
@@ -239,7 +267,9 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Contact phone number',
                         prefixIcon: Icon(Icons.call_outlined),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(16)),
+                        ),
                         filled: true,
                       ),
                       validator: (value) => (value ?? '').trim().length < 10
@@ -262,7 +292,9 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
           icon: const Icon(Icons.lock_outline),
           label: const Text('Save medical profile'),
           style: FilledButton.styleFrom(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             padding: const EdgeInsets.symmetric(vertical: 16),
           ),
         ),

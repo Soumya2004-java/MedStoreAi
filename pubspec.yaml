@@ -58,6 +58,13 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   assets:
+    - assets/Images/img.png
+    - assets/Images/img_1.png
+    - assets/Images/img_2.png
+    - assets/Images/img_3.png
+    - assets/Images/469aa4d2-8e1f-4a81-b94d-a54416da43cb.png
+    - assets/Images/9915d019-fcc6-4eca-824d-673349fbb8b3.png
+    - assets/MEDICINES/
     - assets/lottes/doctor.json
     - assets/lottes/medical_app.json
     - assets/lottes/medical_app_2.json

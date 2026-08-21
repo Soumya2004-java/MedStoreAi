@@ -100,11 +100,6 @@ class _DoctorChatsOverviewScreenState extends State<DoctorChatsOverviewScreen> {
               children: [
                 Row(
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                    const SizedBox(width: 4),
                     Expanded(child: Text('Chats', style: textTheme.titleLarge)),
                     IconButton(
                       icon: const Icon(Icons.mark_chat_unread_outlined),

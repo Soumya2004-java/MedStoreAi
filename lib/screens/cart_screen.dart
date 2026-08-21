@@ -197,8 +197,11 @@ class _CartScreenState extends State<CartScreen> {
         final selectedPayment = _paymentChoices[_selectedPayment];
 
         return Scaffold(
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           appBar: AppBar(
-            title: Text('Cart (${cart.itemCount})'),
+            automaticallyImplyLeading: false,
+            title: Text('My cart (${cart.itemCount})'),
+            surfaceTintColor: Colors.transparent,
             actions: [
               if (cart.itemCount > 0)
                 TextButton(
@@ -213,19 +216,19 @@ class _CartScreenState extends State<CartScreen> {
               : SafeArea(
                   top: false,
                   child: Container(
-                    margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                    margin: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.surface,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(24),
                       border: Border.all(
                         color: Theme.of(context).colorScheme.outlineVariant,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
-                          blurRadius: 18,
-                          offset: const Offset(0, 6),
+                          color: Colors.black.withValues(alpha: 0.07),
+                          blurRadius: 24,
+                          offset: const Offset(0, 10),
                         ),
                       ],
                     ),
@@ -298,14 +301,10 @@ class _CartScreenState extends State<CartScreen> {
                     ),
                   ),
                 ),
-          body: Stack(
-            children: [
-              const DecorativeBackdrop(style: BackdropStyle.slate),
-              if (cart.items.isEmpty)
-                const EmptyCartState()
-              else
-                ListView(
-                  padding: const EdgeInsets.all(20),
+          body: cart.items.isEmpty
+              ? const EmptyCartState()
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 112),
                   children: [
                     _CartHeroCard(
                       itemCount: cart.itemCount,
@@ -597,7 +596,7 @@ class _CartScreenState extends State<CartScreen> {
                     ),
                     const SizedBox(height: 10),
                     SizedBox(
-                      height: 210,
+                      height: 236,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: demoMedicines.length,
@@ -619,11 +618,9 @@ class _CartScreenState extends State<CartScreen> {
                         },
                       ),
                     ),
-                    const SizedBox(height: 110),
+                    const SizedBox(height: 20),
                   ],
                 ),
-            ],
-          ),
         );
       },
     );

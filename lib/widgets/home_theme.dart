@@ -13,6 +13,7 @@ class HomeTheme {
   static const uploadPrescriptionBadge = Color(0xFF3D9C75);
   static const consultDoctorBadge = Color(0xFF3A7BCA);
   static const askAiBadge = Color(0xFF8A4DB8);
+  static const healthTrackerBadge = Color(0xFF168A8A);
   static const reorderBadge = Color(0xFFD1862D);
   static const medicinesIconColor = Color(0xFF3D9C75);
   static const doctorsIconColor = Color(0xFF3A7BCA);
