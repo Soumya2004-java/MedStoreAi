@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../controllers/cart_controller.dart';
-import '../data/network/api_client.dart';
 import '../data/repositories/doctor_repository.dart';
+import '../data/repositories/auth_repository.dart';
 import '../data/repositories/medicine_repository.dart';
+import '../data/repositories/ai_assistant_repository.dart';
 import 'app_services.dart';
 import 'app_routes.dart';
 import 'app_scroll_behavior.dart';
@@ -19,23 +20,22 @@ class PharmaApp extends StatefulWidget {
 
 class _PharmaAppState extends State<PharmaApp> {
   late final CartController _cartController;
-  late final ApiClient _apiClient;
   late final AppServices _services;
 
   @override
   void initState() {
     super.initState();
     _cartController = CartController();
-    _apiClient = ApiClient();
     _services = AppServices(
-      medicineRepository: MedicineRepository(_apiClient),
-      doctorRepository: DoctorRepository(_apiClient),
+      medicineRepository: MedicineRepository(),
+      doctorRepository: DoctorRepository(),
+      authRepository: AuthRepository(),
+      aiAssistantRepository: AiAssistantRepository(),
     );
   }
 
   @override
   void dispose() {
-    _apiClient.dispose();
     _cartController.dispose();
     super.dispose();
   }

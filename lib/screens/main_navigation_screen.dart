@@ -27,7 +27,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   Widget build(BuildContext context) {
     final tabs = [
-      HomeScreen(onOpenStore: () => setState(() => _index = 2)),
+      HomeScreen(
+        onOpenStore: () => setState(() => _index = 2),
+        onSelectTab: (index) => setState(() => _index = index),
+      ),
       const DoctorTabScreen(),
       const MedicineListScreen(),
       const AiAssistantScreen(),

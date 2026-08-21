@@ -109,6 +109,10 @@ class _SearchScreenState extends State<SearchScreen> {
       return;
     }
     if (action == 'store') {
+
+
+
+
       Navigator.pushNamed(context, RoutePaths.list);
     }
   }

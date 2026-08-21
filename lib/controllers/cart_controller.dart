@@ -58,4 +58,9 @@ class CartScope extends InheritedNotifier<CartController> {
     assert(scope != null, 'No CartScope found in context');
     return scope!.notifier!;
   }
+
+  static CartController? maybeOf(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<CartScope>();
+    return scope?.notifier;
+  }
 }

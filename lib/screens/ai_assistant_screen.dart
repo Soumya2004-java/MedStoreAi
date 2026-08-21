@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../app/app_services.dart';
+
 class AiAssistantScreen extends StatefulWidget {
   const AiAssistantScreen({super.key});
 
@@ -11,6 +13,8 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
   final List<_ChatMessage> _messages = [];
+  bool _isLoading = false;
+  String? _conversationId;
 
   @override
   void dispose() {
@@ -19,21 +23,49 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     super.dispose();
   }
 
-  void _sendMessage([String? suggestedPrompt]) {
+  Future<void> _sendMessage([String? suggestedPrompt]) async {
     final text = (suggestedPrompt ?? _messageController.text).trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty || _isLoading) return;
 
+    // Add user message immediately
     setState(() {
       _messages.add(_ChatMessage(text: text, isUser: true));
-      _messages.add(
-        const _ChatMessage(
-          text:
-              'I’m Medin, your medicine information assistant. I can help you understand general medicine information and prepare questions for a pharmacist or doctor. For urgent symptoms or a possible emergency, please contact local emergency services right away.',
-          isUser: false,
-        ),
-      );
+      _isLoading = true;
     });
     _messageController.clear();
+    _scrollToBottom();
+
+    try {
+      final aiRepo = AppServicesScope.of(context).aiAssistantRepository;
+      final response = await aiRepo.sendMessage(
+        message: text,
+        conversationId: _conversationId,
+      );
+
+      if (!mounted) return;
+
+      // Update conversation ID if this was a new conversation
+      _conversationId ??= response.suggestions?.isNotEmpty == true ? 'new' : _conversationId;
+
+      setState(() {
+        _messages.add(_ChatMessage(text: response.message, isUser: false));
+        _isLoading = false;
+      });
+      _scrollToBottom();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _messages.add(_ChatMessage(
+          text: 'Sorry, I encountered an error. Please try again later.',
+          isUser: false,
+        ));
+        _isLoading = false;
+      });
+      _scrollToBottom();
+    }
+  }
+
+  void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
@@ -42,6 +74,13 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           curve: Curves.easeOut,
         );
       }
+    });
+  }
+
+  void _clearConversation() {
+    setState(() {
+      _messages.clear();
+      _conversationId = null;
     });
   }
 
@@ -68,9 +107,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         actions: [
           IconButton(
             tooltip: 'New conversation',
-            onPressed: _messages.isEmpty
-                ? null
-                : () => setState(_messages.clear),
+            onPressed: _messages.isEmpty ? null : _clearConversation,
             icon: const Icon(Icons.edit_outlined),
           ),
           const SizedBox(width: 8),
@@ -86,17 +123,23 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   : ListView.builder(
                       controller: _scrollController,
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                      itemCount: _messages.length,
-                      itemBuilder: (context, index) => _MessageBubble(
-                        message: _messages[index],
-                        assistantColor: colorScheme.primary,
-                      ),
+                      itemCount: _messages.length + (_isLoading ? 1 : 0),
+                      itemBuilder: (context, index) {
+                        if (_isLoading && index == _messages.length) {
+                          return const _TypingIndicator();
+                        }
+                        return _MessageBubble(
+                          message: _messages[index],
+                          assistantColor: colorScheme.primary,
+                        );
+                      },
                     ),
             ),
             _Composer(
               controller: _messageController,
               onSend: _sendMessage,
               isDark: isDark,
+              isLoading: _isLoading,
             ),
           ],
         ),
@@ -258,16 +301,111 @@ class _MessageBubble extends StatelessWidget {
   }
 }
 
+class _TypingIndicator extends StatelessWidget {
+  const _TypingIndicator();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _MedinMark(color: colors.primary, size: 32),
+          const SizedBox(width: 10),
+          Flexible(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerLow,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(4),
+                  topRight: Radius.circular(18),
+                  bottomLeft: Radius.circular(18),
+                  bottomRight: Radius.circular(18),
+                ),
+              ),
+              child: const SizedBox(
+                width: 40,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _TypingDot(delay: 0),
+                    _TypingDot(delay: 200),
+                    _TypingDot(delay: 400),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TypingDot extends StatefulWidget {
+  const _TypingDot({required this.delay});
+
+  final int delay;
+
+  @override
+  State<_TypingDot> createState() => _TypingDotState();
+}
+
+class _TypingDotState extends State<_TypingDot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    );
+    Future.delayed(Duration(milliseconds: widget.delay), () {
+      if (mounted) {
+        _controller.repeat(reverse: true);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: Tween<double>(begin: 0.3, end: 1).animate(_controller),
+      child: Container(
+        height: 7,
+        width: 7,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          shape: BoxShape.circle,
+        ),
+      ),
+    );
+  }
+}
+
 class _Composer extends StatelessWidget {
   const _Composer({
     required this.controller,
     required this.onSend,
     required this.isDark,
+    required this.isLoading,
   });
 
   final TextEditingController controller;
   final VoidCallback onSend;
   final bool isDark;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -296,7 +434,7 @@ class _Composer extends StatelessWidget {
               children: [
                 IconButton(
                   tooltip: 'Add attachment',
-                  onPressed: () {},
+                  onPressed: isLoading ? null : () {},
                   icon: const Icon(Icons.add_rounded),
                 ),
                 Expanded(
@@ -306,6 +444,7 @@ class _Composer extends StatelessWidget {
                     maxLines: 5,
                     textInputAction: TextInputAction.newline,
                     onSubmitted: (_) => onSend(),
+                    enabled: !isLoading,
                     decoration: const InputDecoration(
                       hintText: 'Message Medin',
                       filled: false,
@@ -316,8 +455,14 @@ class _Composer extends StatelessWidget {
                 ),
                 IconButton.filled(
                   tooltip: 'Send message',
-                  onPressed: onSend,
-                  icon: const Icon(Icons.arrow_upward_rounded),
+                  onPressed: isLoading ? null : onSend,
+                  icon: isLoading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.arrow_upward_rounded),
                 ),
                 const SizedBox(width: 5),
               ],
