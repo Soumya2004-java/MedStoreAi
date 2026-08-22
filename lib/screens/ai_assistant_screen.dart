@@ -93,12 +93,12 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-
     return Scaffold(
-      backgroundColor: colorScheme.surfaceContainer,
+      backgroundColor: isDark ? Colors.black : colorScheme.surfaceContainer,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: colorScheme.surfaceContainer,
+        backgroundColor: isDark ? Colors.black : colorScheme.surfaceContainer,
+        foregroundColor: isDark ? Colors.white : colorScheme.onSurface,
         titleSpacing: 20,
         title: Row(
           children: [
@@ -159,6 +159,7 @@ class _WelcomeState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     const prompts = [
       (
         Icons.medication_outlined,
@@ -189,13 +190,17 @@ class _WelcomeState extends StatelessWidget {
               Text(
                 'How can Medin help?',
                 textAlign: TextAlign.center,
-                style: theme.textTheme.headlineMedium,
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  color: isDark ? Colors.white : null,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
                 'Your personal guide for medicine questions and care planning.',
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: isDark ? Colors.white70 : null,
+                ),
               ),
               const SizedBox(height: 28),
               ...prompts.map(
@@ -230,8 +235,9 @@ class _PromptCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Material(
-      color: colors.surfaceContainerLow,
+      color: isDark ? const Color(0xFF171717) : colors.surfaceContainerLow,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
@@ -245,10 +251,15 @@ class _PromptCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: Theme.of(context).textTheme.bodyLarge,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: isDark ? Colors.white : null,
+                  ),
                 ),
               ),
-              Icon(Icons.arrow_forward_rounded, color: colors.outline),
+              Icon(
+                Icons.arrow_forward_rounded,
+                color: isDark ? Colors.white70 : colors.outline,
+              ),
             ],
           ),
         ),
@@ -266,6 +277,7 @@ class _MessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isUser = message.isUser;
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
@@ -283,7 +295,11 @@ class _MessageBubble extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
               decoration: BoxDecoration(
-                color: isUser ? colors.primary : colors.surfaceContainerLow,
+                color: isUser
+                    ? colors.primary
+                    : isDark
+                    ? const Color(0xFF171717)
+                    : colors.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(18).copyWith(
                   topLeft: Radius.circular(isUser ? 18 : 4),
                   topRight: Radius.circular(isUser ? 4 : 18),
@@ -292,7 +308,11 @@ class _MessageBubble extends StatelessWidget {
               child: Text(
                 message.text,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: isUser ? colors.onPrimary : null,
+                  color: isUser
+                      ? colors.onPrimary
+                      : isDark
+                      ? Colors.white
+                      : null,
                 ),
               ),
             ),
@@ -309,6 +329,7 @@ class _TypingIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Row(
@@ -320,7 +341,9 @@ class _TypingIndicator extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
               decoration: BoxDecoration(
-                color: colors.surfaceContainerLow,
+                color: isDark
+                    ? const Color(0xFF171717)
+                    : colors.surfaceContainerLow,
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(4),
                   topRight: Radius.circular(18),
@@ -388,7 +411,9 @@ class _TypingDotState extends State<_TypingDot>
         height: 7,
         width: 7,
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          color: Theme.of(context).brightness == Brightness.dark
+              ? Colors.white70
+              : Theme.of(context).colorScheme.onSurfaceVariant,
           shape: BoxShape.circle,
         ),
       ),
@@ -415,9 +440,13 @@ class _Composer extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
       decoration: BoxDecoration(
-        color: colors.surface,
+        color: isDark ? Colors.black : colors.surface,
         border: Border(
-          top: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.45)),
+          top: BorderSide(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.16)
+                : colors.outlineVariant.withValues(alpha: 0.45),
+          ),
         ),
       ),
       child: Column(
@@ -425,10 +454,12 @@ class _Composer extends StatelessWidget {
           Container(
             constraints: const BoxConstraints(maxWidth: 760),
             decoration: BoxDecoration(
-              color: isDark ? colors.surfaceContainer : const Color(0xFFF4F6F5),
+              color: isDark ? const Color(0xFF171717) : const Color(0xFFF4F6F5),
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: colors.outlineVariant.withValues(alpha: 0.5),
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.16)
+                    : colors.outlineVariant.withValues(alpha: 0.5),
               ),
             ),
             child: Row(
@@ -437,7 +468,10 @@ class _Composer extends StatelessWidget {
                 IconButton(
                   tooltip: 'Add attachment',
                   onPressed: isLoading ? null : () {},
-                  icon: const Icon(Icons.add_rounded),
+                  icon: Icon(
+                    Icons.add_rounded,
+                    color: isDark ? Colors.white : null,
+                  ),
                 ),
                 Expanded(
                   child: TextField(
@@ -447,8 +481,12 @@ class _Composer extends StatelessWidget {
                     textInputAction: TextInputAction.newline,
                     onSubmitted: (_) => onSend(),
                     enabled: !isLoading,
-                    decoration: const InputDecoration(
+                    style: TextStyle(color: isDark ? Colors.white : null),
+                    decoration: InputDecoration(
                       hintText: 'Message Medin',
+                      hintStyle: TextStyle(
+                        color: isDark ? Colors.white70 : null,
+                      ),
                       filled: false,
                       border: InputBorder.none,
                       focusedBorder: InputBorder.none,

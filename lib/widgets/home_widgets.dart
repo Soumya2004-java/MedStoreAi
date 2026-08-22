@@ -321,9 +321,9 @@ class AIAssistantPromoCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: palette.card,
+        color: Colors.black,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: palette.cardBorder, width: 0.5),
+        border: Border.all(color: Colors.black, width: 0.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -344,7 +344,7 @@ class AIAssistantPromoCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: palette.textPrimary,
+                    color: Colors.white,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -374,7 +374,7 @@ class AIAssistantPromoCard extends StatelessWidget {
             'Your personal health companion',
             style: Theme.of(
               context,
-            ).textTheme.bodyMedium?.copyWith(color: palette.textSecondary),
+            ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
           ),
           const SizedBox(height: 16),
           // Checklist with mint checkmarks
@@ -441,7 +441,7 @@ class _ChecklistItem extends StatelessWidget {
               text,
               style: Theme.of(
                 context,
-              ).textTheme.bodyMedium?.copyWith(color: palette.textPrimary),
+              ).textTheme.bodyMedium?.copyWith(color: Colors.white),
             ),
           ),
         ],

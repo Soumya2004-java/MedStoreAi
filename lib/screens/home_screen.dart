@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // HomeScreen for MedStore - Medicine Delivery App
 // Theme-aware home screen for MedStore.
 
@@ -470,18 +472,7 @@ class HomeScreen extends StatelessWidget {
 
     return SizedBox(
       height: 232,
-      child: PageView.builder(
-        padEnds: false,
-        itemCount: promos.length,
-        itemBuilder: (context, index) {
-          return Padding(
-            padding: EdgeInsets.only(
-              right: index == promos.length - 1 ? 0 : 12,
-            ),
-            child: promos[index],
-          );
-        },
-      ),
+      child: _AutoSlidingPromoCarousel(promos: promos),
     );
   }
 
@@ -1057,6 +1048,60 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _AutoSlidingPromoCarousel extends StatefulWidget {
+  const _AutoSlidingPromoCarousel({required this.promos});
+
+  final List<Widget> promos;
+
+  @override
+  State<_AutoSlidingPromoCarousel> createState() =>
+      _AutoSlidingPromoCarouselState();
+}
+
+class _AutoSlidingPromoCarouselState extends State<_AutoSlidingPromoCarousel> {
+  late final PageController _pageController;
+  late final Timer _slideTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+    _slideTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (!mounted ||
+          !_pageController.hasClients ||
+          MediaQuery.of(context).disableAnimations) {
+        return;
+      }
+
+      final nextPage = (_pageController.page?.round() ?? 0) + 1;
+      _pageController.animateToPage(
+        nextPage,
+        duration: const Duration(milliseconds: 420),
+        curve: Curves.easeInOut,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _slideTimer.cancel();
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PageView.builder(
+      controller: _pageController,
+      padEnds: false,
+      itemBuilder: (context, index) => Padding(
+        padding: const EdgeInsets.only(right: 12),
+        child: widget.promos[index % widget.promos.length],
       ),
     );
   }

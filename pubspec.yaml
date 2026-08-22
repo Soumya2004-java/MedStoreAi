@@ -64,6 +64,10 @@ flutter:
     - assets/Images/img_3.png
     - assets/Images/469aa4d2-8e1f-4a81-b94d-a54416da43cb.png
     - assets/Images/9915d019-fcc6-4eca-824d-673349fbb8b3.png
+    - assets/Images/01_AI_Prescription_Scanner(2).png
+    - assets/Images/02_Medicine_Commerce(2).png
+    - assets/Images/03_Doctor_Consultation(2).png
+    - assets/Images/04_Health_Tracker(2).png
     - assets/MEDICINES/
     - assets/lottes/doctor.json
     - assets/lottes/medical_app.json
