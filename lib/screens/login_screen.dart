@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app/app_services.dart';
 import '../app/route_paths.dart';
 import '../widgets/common_widgets.dart';
 
@@ -20,6 +21,9 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _useOtp = false;
+  bool _otpSent = false;
+  bool _isSendingOtp = false;
+  bool _isSubmitting = false;
   _AuthRole _selectedRole = _AuthRole.patient;
 
   @override
@@ -31,9 +35,41 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    _navigateForRole(_selectedRole);
+
+    if (_useOtp) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Phone OTP login is not available in this offline app.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+    try {
+      await AppServicesScope.of(context).authRepository.login(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
+      _navigateForRole(_selectedRole);
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  Future<void> _sendOtp() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isSendingOtp = true);
+
+    setState(() => _isSendingOtp = false);
+    if (mounted)
+      _showError('Phone OTP login is not available in this offline app.');
   }
 
   void _navigateForRole(_AuthRole role) {
@@ -45,9 +81,11 @@ class _LoginScreenState extends State<LoginScreen> {
     Navigator.pushNamedAndRemoveUntil(context, destination, (_) => false);
   }
 
-  void _quickLogin(_AuthRole role) {
-    setState(() => _selectedRole = role);
-    _navigateForRole(role);
+  void _showError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -106,37 +144,6 @@ class _LoginScreenState extends State<LoginScreen> {
                             },
                           ),
                           const SizedBox(height: 12),
-                          Text(
-                            'Quick login by section',
-                            style: Theme.of(context).textTheme.titleSmall,
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              FilledButton.tonalIcon(
-                                onPressed: () => _quickLogin(_AuthRole.patient),
-                                icon: const Icon(Icons.person_outline),
-                                label: const Text('Patient'),
-                              ),
-                              FilledButton.tonalIcon(
-                                onPressed: () => _quickLogin(_AuthRole.doctor),
-                                icon: const Icon(
-                                  Icons.medical_information_outlined,
-                                ),
-                                label: const Text('Doctor'),
-                              ),
-                              FilledButton.tonalIcon(
-                                onPressed: () => _quickLogin(_AuthRole.admin),
-                                icon: const Icon(
-                                  Icons.admin_panel_settings_outlined,
-                                ),
-                                label: const Text('Admin'),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
                           SegmentedButton<bool>(
                             segments: const [
                               ButtonSegment<bool>(
@@ -171,22 +178,36 @@ class _LoginScreenState extends State<LoginScreen> {
                               },
                             ),
                             const SizedBox(height: 10),
-                            TextFormField(
-                              controller: _otpController,
-                              keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(
-                                labelText: 'OTP',
-                                prefixIcon: Icon(Icons.password_outlined),
+                            if (!_otpSent) ...[
+                              PrimaryButton(
+                                label: _isSendingOtp
+                                    ? 'Sending...'
+                                    : 'Send OTP',
+                                onPressed: _isSendingOtp
+                                    ? null
+                                    : () {
+                                        _sendOtp();
+                                      },
                               ),
-                              validator: (value) {
-                                if (!_useOtp) return null;
-                                if ((value ?? '').trim().length < 4) {
-                                  return 'Enter valid OTP';
-                                }
-                                return null;
-                              },
-                            ),
-                            const SizedBox(height: 12),
+                              const SizedBox(height: 12),
+                            ] else ...[
+                              TextFormField(
+                                controller: _otpController,
+                                keyboardType: TextInputType.number,
+                                decoration: const InputDecoration(
+                                  labelText: 'OTP',
+                                  prefixIcon: Icon(Icons.password_outlined),
+                                ),
+                                validator: (value) {
+                                  if (!_useOtp) return null;
+                                  if ((value ?? '').trim().length < 4) {
+                                    return 'Enter valid OTP';
+                                  }
+                                  return null;
+                                },
+                              ),
+                              const SizedBox(height: 12),
+                            ],
                           ] else ...[
                             TextFormField(
                               controller: _emailController,
@@ -231,8 +252,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             const SizedBox(height: 18),
                           ],
                           PrimaryButton(
-                            label: _useOtp ? 'Verify and login' : 'Login',
-                            onPressed: _submit,
+                            label: _isSubmitting
+                                ? 'Signing in...'
+                                : _useOtp
+                                ? 'Verify and login'
+                                : 'Login',
+                            onPressed: _isSubmitting ? null : _submit,
                           ),
                           const SizedBox(height: 10),
                           Align(
@@ -264,14 +289,18 @@ class _LoginScreenState extends State<LoginScreen> {
                               Expanded(
                                 child: SecondaryButton(
                                   label: 'Google',
-                                  onPressed: _submit,
+                                  onPressed: () => _showError(
+                                    'Google sign-in is not available yet.',
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: SecondaryButton(
                                   label: 'Apple',
-                                  onPressed: _submit,
+                                  onPressed: () => _showError(
+                                    'Apple sign-in is not available yet.',
+                                  ),
                                 ),
                               ),
                             ],

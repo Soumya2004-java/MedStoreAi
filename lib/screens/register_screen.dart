@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app/app_services.dart';
 import '../app/route_paths.dart';
 import '../widgets/common_widgets.dart';
 
@@ -21,6 +22,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _confirmController = TextEditingController();
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
+  bool _isSubmitting = false;
   _AuthRole _selectedRole = _AuthRole.patient;
 
   @override
@@ -33,9 +35,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    _navigateForRole(_selectedRole);
+
+    setState(() => _isSubmitting = true);
+    try {
+      final session = await AppServicesScope.of(context).authRepository
+          .register(
+            fullName: _nameController.text,
+            email: _emailController.text.trim(),
+            phoneNumber: _phoneController.text.trim(),
+            password: _passwordController.text,
+            role: _selectedRole == _AuthRole.doctor ? 'DOCTOR' : 'USER',
+          );
+      if (!mounted) return;
+      _navigateForRoles(session.roles);
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   void _navigateForRole(_AuthRole role) {
@@ -47,9 +64,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     Navigator.pushNamedAndRemoveUntil(context, destination, (_) => false);
   }
 
-  void _quickRegister(_AuthRole role) {
-    setState(() => _selectedRole = role);
-    _navigateForRole(role);
+  void _navigateForRoles(Set<String> roles) {
+    _navigateForRole(
+      roles.contains('DOCTOR') || roles.contains('ROLE_DOCTOR')
+          ? _AuthRole.doctor
+          : _AuthRole.patient,
+    );
   }
 
   @override
@@ -95,11 +115,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 value: _AuthRole.doctor,
                                 label: Text('Doctor'),
                                 icon: Icon(Icons.medical_information_outlined),
-                              ),
-                              ButtonSegment<_AuthRole>(
-                                value: _AuthRole.admin,
-                                label: Text('Admin'),
-                                icon: Icon(Icons.admin_panel_settings_outlined),
                               ),
                             ],
                             selected: {_selectedRole},
@@ -204,44 +219,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               return null;
                             },
                           ),
-                          const SizedBox(height: 18),
-                          Text(
-                            'Quick access by section',
-                            style: Theme.of(context).textTheme.titleSmall,
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              FilledButton.tonalIcon(
-                                onPressed: () =>
-                                    _quickRegister(_AuthRole.patient),
-                                icon: const Icon(Icons.person_outline),
-                                label: const Text('Patient'),
-                              ),
-                              FilledButton.tonalIcon(
-                                onPressed: () =>
-                                    _quickRegister(_AuthRole.doctor),
-                                icon: const Icon(
-                                  Icons.medical_information_outlined,
-                                ),
-                                label: const Text('Doctor'),
-                              ),
-                              FilledButton.tonalIcon(
-                                onPressed: () =>
-                                    _quickRegister(_AuthRole.admin),
-                                icon: const Icon(
-                                  Icons.admin_panel_settings_outlined,
-                                ),
-                                label: const Text('Admin'),
-                              ),
-                            ],
-                          ),
                           const SizedBox(height: 12),
                           PrimaryButton(
-                            label: 'Create account',
-                            onPressed: _submit,
+                            label: _isSubmitting
+                                ? 'Creating account...'
+                                : 'Create account',
+                            onPressed: _isSubmitting ? null : _submit,
                           ),
                           const SizedBox(height: 10),
                           Align(

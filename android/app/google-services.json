@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "251612453359",
+    "project_id": "medstoreai",
+    "storage_bucket": "medstoreai.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:251612453359:android:a050c8d148ad66bf82be1a",
+        "android_client_info": {
+          "package_name": "com.medstoreai.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyByTeQdGJZMVKpQAM9mDGekOo0ymkkGP8Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -182,11 +182,6 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
                   padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
                   child: Row(
                     children: [
-                      IconButton(
-                        icon: const Icon(Icons.arrow_back),
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                      const SizedBox(width: 8),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

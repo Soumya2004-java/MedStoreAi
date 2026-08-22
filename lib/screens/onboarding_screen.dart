@@ -19,22 +19,33 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       title: 'Consult verified doctors instantly',
       subtitle:
           'Browse specialists, start chat/video consults, and get digital prescriptions.',
-      icon: Icons.medical_services_outlined,
+      label: 'DOCTOR CARE',
+      imageAsset: 'assets/Images/03_Doctor_Consultation(2).png',
       colors: [Color(0xFF0C6B67), Color(0xFF39B59D)],
     ),
     _OnboardingSlide(
       title: 'Modern medicine commerce',
       subtitle:
           'Search medicines, compare details, add to cart, and checkout in minutes.',
-      icon: Icons.shopping_bag_outlined,
+      label: 'MEDICINE STORE',
+      imageAsset: 'assets/Images/02_Medicine_Commerce(2).png',
       colors: [Color(0xFF1565C0), Color(0xFF4DB6FF)],
     ),
     _OnboardingSlide(
       title: 'AI prescription scanner',
       subtitle:
           'Upload prescription photo, extract medicines with OCR, and auto-fill your cart.',
-      icon: Icons.document_scanner_outlined,
+      label: 'SMART SCANNER',
+      imageAsset: 'assets/Images/01_AI_Prescription_Scanner(2).png',
       colors: [Color(0xFF7B5C00), Color(0xFFF0C14B)],
+    ),
+    _OnboardingSlide(
+      title: 'Keep track of your health',
+      subtitle:
+          'Follow your daily activity, sleep, hydration, and important health readings in one place.',
+      label: 'HEALTH TRACKER',
+      imageAsset: 'assets/Images/04_Health_Tracker(2).png',
+      colors: [Color(0xFF3E168D), Color(0xFF8C55E8)],
     ),
   ];
 
@@ -137,13 +148,15 @@ class _OnboardingSlide {
   const _OnboardingSlide({
     required this.title,
     required this.subtitle,
-    required this.icon,
+    required this.label,
+    required this.imageAsset,
     required this.colors,
   });
 
   final String title;
   final String subtitle;
-  final IconData icon;
+  final String label;
+  final String imageAsset;
   final List<Color> colors;
 }
 
@@ -155,53 +168,115 @@ class _OnboardingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(22),
+    return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: slide.colors,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(32),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.14),
-            blurRadius: 22,
-            offset: const Offset(0, 12),
+            color: slide.colors.first.withValues(alpha: 0.26),
+            blurRadius: 28,
+            offset: const Offset(0, 16),
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 64,
-            width: 64,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.22),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Icon(slide.icon, color: Colors.white, size: 34),
-          ),
-          const Spacer(),
-          Text(
-            slide.title,
-            style: textTheme.displayLarge?.copyWith(
-              color: Colors.white,
-              fontSize: 36,
-              height: 1.08,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(32),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: slide.colors,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
           ),
-          const SizedBox(height: 12),
-          Text(
-            slide.subtitle,
-            style: textTheme.bodyLarge?.copyWith(
-              color: Colors.white.withValues(alpha: 0.92),
-            ),
+          child: Stack(
+            children: [
+              Positioned(
+                top: -90,
+                right: -60,
+                child: _GlowOrb(color: Colors.white.withValues(alpha: 0.13)),
+              ),
+              Positioned(
+                top: 150,
+                left: -105,
+                child: _GlowOrb(color: Colors.white.withValues(alpha: 0.08)),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 22),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(99),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: Text(
+                        slide.label,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.1,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+                          child: Image.asset(
+                            slide.imageAsset,
+                            fit: BoxFit.contain,
+                            filterQuality: FilterQuality.high,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Text(
+                      slide.title,
+                      style: textTheme.headlineMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        height: 1.08,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      slide.subtitle,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
+    );
+  }
+}
+
+class _GlowOrb extends StatelessWidget {
+  const _GlowOrb({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 210,
+      height: 210,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }

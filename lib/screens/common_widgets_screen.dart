@@ -77,7 +77,10 @@ class _CommonWidgetsScreenState extends State<CommonWidgetsScreen> {
     final subtotal = cartItem.totalPrice;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Common Widgets')),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: const Text('Common Widgets'),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [

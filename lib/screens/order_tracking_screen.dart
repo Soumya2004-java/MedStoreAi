@@ -52,14 +52,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
               padding: const EdgeInsets.all(20),
               children: [
                 Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                    const SizedBox(width: 6),
-                    Text('Track Order', style: textTheme.titleLarge),
-                  ],
+                  children: [Text('Track Order', style: textTheme.titleLarge)],
                 ),
                 const SizedBox(height: 8),
                 const RoundedCard(

@@ -22,29 +22,47 @@ class AppBottomNav extends StatelessWidget {
         elevation: 0,
         selectedIndex: currentIndex,
         onDestinationSelected: onSelected,
-        destinations: const [
-          NavigationDestination(
+        destinations: [
+          const NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home),
             label: 'Home',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.medical_services_outlined),
             selectedIcon: Icon(Icons.medical_services),
             label: 'Doctor',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.storefront_outlined),
             selectedIcon: Icon(Icons.storefront),
             label: 'Store',
           ),
+          const NavigationDestination(
+            icon: Icon(Icons.monitor_heart_outlined),
+            selectedIcon: Icon(Icons.monitor_heart),
+            label: 'Health',
+          ),
           NavigationDestination(
-            icon: Icon(Icons.smart_toy_outlined),
-            selectedIcon: Icon(Icons.smart_toy),
-            label: 'AI',
+            icon: _MedinNavLogo(),
+            selectedIcon: _MedinNavLogo(),
+            label: 'Medin AI',
           ),
         ],
       ),
     );
   }
+}
+
+class _MedinNavLogo extends StatelessWidget {
+  const _MedinNavLogo();
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    'assets/Images/9915d019-fcc6-4eca-824d-673349fbb8b3.png',
+    width: 27,
+    height: 27,
+    fit: BoxFit.contain,
+    semanticLabel: 'Medin AI',
+  );
 }

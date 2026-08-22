@@ -6,6 +6,7 @@ import '../app/route_paths.dart';
 import '../controllers/cart_controller.dart';
 import '../models/cart_item.dart';
 import '../models/medicine.dart';
+import 'medicine_details/medicine_image.dart';
 
 class OrderDetailCard extends StatelessWidget {
   const OrderDetailCard({super.key});
@@ -811,9 +812,9 @@ class MedicineTile extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: Icon(
-                  Icons.medication,
-                  color: Theme.of(context).colorScheme.primary,
+                child: MedicineImage(
+                  medicine: medicine,
+                  size: compact ? 42 : 58,
                 ),
               ),
             ),
@@ -896,10 +897,7 @@ class MedicineRowTile extends StatelessWidget {
                     color: medicine.color.withValues(alpha: 0.6),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    Icons.medication,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
+                  child: MedicineImage(medicine: medicine, size: 52),
                 ),
               ),
               const SizedBox(width: 12),
@@ -972,10 +970,7 @@ class MedicineSummaryCard extends StatelessWidget {
                 color: medicine.color.withValues(alpha: 0.6),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                Icons.medication,
-                color: Theme.of(context).colorScheme.primary,
-              ),
+              child: MedicineImage(medicine: medicine, size: 60),
             ),
           ),
           const SizedBox(width: 12),
@@ -1021,33 +1016,33 @@ class CartItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(18),
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.7)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
+            color: Colors.black.withValues(alpha: 0.035),
             blurRadius: 18,
-            offset: const Offset(0, 10),
+            offset: const Offset(0, 8),
           ),
         ],
       ),
       child: Row(
         children: [
           Container(
-            height: 56,
-            width: 56,
+            height: 64,
+            width: 64,
             decoration: BoxDecoration(
-              color: item.medicine.color.withValues(alpha: 0.6),
-              shape: BoxShape.circle,
+              color: item.medicine.color.withValues(alpha: 0.34),
+              borderRadius: BorderRadius.circular(18),
             ),
-            child: Icon(
-              Icons.medication,
-              color: Theme.of(context).colorScheme.primary,
-            ),
+            child: MedicineImage(medicine: item.medicine, size: 64),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1056,12 +1051,14 @@ class CartItemTile extends StatelessWidget {
               children: [
                 Text(
                   item.medicine.name,
-                  style: Theme.of(context).textTheme.titleLarge,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '${item.medicine.brand} • ${item.medicine.pack}',
-                  style: Theme.of(context).textTheme.bodyMedium,
+                  style: theme.textTheme.bodySmall,
                 ),
                 const SizedBox(height: 8),
                 QuantityStepper(
@@ -1078,12 +1075,14 @@ class CartItemTile extends StatelessWidget {
             children: [
               Text(
                 formatPrice(item.totalPrice),
-                style: Theme.of(context).textTheme.titleLarge,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
                 '${formatPrice(item.medicine.price)} each',
-                style: Theme.of(context).textTheme.bodySmall,
+                style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 8),
               Row(
@@ -1091,11 +1090,21 @@ class CartItemTile extends StatelessWidget {
                 children: [
                   if (onSaveForLater != null)
                     IconButton(
+                      constraints: const BoxConstraints.tightFor(
+                        width: 36,
+                        height: 36,
+                      ),
+                      padding: EdgeInsets.zero,
                       icon: const Icon(Icons.bookmark_border_rounded),
                       tooltip: 'Save for later',
                       onPressed: onSaveForLater,
                     ),
                   IconButton(
+                    constraints: const BoxConstraints.tightFor(
+                      width: 36,
+                      height: 36,
+                    ),
+                    padding: EdgeInsets.zero,
                     icon: const Icon(Icons.delete_outline),
                     tooltip: 'Remove item',
                     onPressed: onRemove,
@@ -1192,8 +1201,8 @@ class QuantityStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: compact ? 8 : 12,
-        vertical: compact ? 6 : 8,
+        horizontal: compact ? 6 : 12,
+        vertical: compact ? 3 : 8,
       ),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
@@ -1204,6 +1213,11 @@ class QuantityStepper extends StatelessWidget {
         children: [
           IconButton(
             iconSize: compact ? 18 : 20,
+            constraints: BoxConstraints.tightFor(
+              width: compact ? 30 : 40,
+              height: compact ? 30 : 40,
+            ),
+            padding: EdgeInsets.zero,
             onPressed: onRemove,
             icon: const Icon(Icons.remove),
           ),
@@ -1216,6 +1230,11 @@ class QuantityStepper extends StatelessWidget {
           ),
           IconButton(
             iconSize: compact ? 18 : 20,
+            constraints: BoxConstraints.tightFor(
+              width: compact ? 30 : 40,
+              height: compact ? 30 : 40,
+            ),
+            padding: EdgeInsets.zero,
             onPressed: onAdd,
             icon: const Icon(Icons.add),
           ),
@@ -1838,7 +1857,7 @@ class PrimaryButton extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
