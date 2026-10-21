@@ -818,21 +818,30 @@ class MedicineTile extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: compact ? 8 : 14),
             Text(
               medicine.name,
-              style: Theme.of(context).textTheme.titleLarge,
-              maxLines: 2,
+              style: compact
+                  ? Theme.of(context).textTheme.titleSmall
+                  : Theme.of(context).textTheme.titleLarge,
+              maxLines: compact ? 1 : 2,
               overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: compact ? 4 : 6),
             Text(
               medicine.strength,
-              style: Theme.of(context).textTheme.bodyMedium,
+              style: compact
+                  ? Theme.of(context).textTheme.bodySmall
+                  : Theme.of(context).textTheme.bodyMedium,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: compact ? 6 : 10),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: compact ? 5 : 8,
+              ),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(12),
@@ -844,7 +853,9 @@ class MedicineTile extends StatelessWidget {
                 children: [
                   Text(
                     formatPrice(medicine.price),
-                    style: Theme.of(context).textTheme.titleLarge,
+                    style: compact
+                        ? Theme.of(context).textTheme.titleSmall
+                        : Theme.of(context).textTheme.titleLarge,
                   ),
                 ],
               ),

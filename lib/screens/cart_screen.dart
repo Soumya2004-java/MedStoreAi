@@ -544,21 +544,27 @@ class _CartScreenState extends State<CartScreen> {
                             style: Theme.of(context).textTheme.titleLarge,
                           ),
                           const SizedBox(height: 10),
-                          SwitchListTile(
-                            dense: true,
-                            contentPadding: EdgeInsets.zero,
-                            title: const Text('Express delivery (+₹2.49)'),
-                            value: _expressDelivery,
-                            onChanged: (value) =>
-                                setState(() => _expressDelivery = value),
+                          Material(
+                            color: Colors.transparent,
+                            child: SwitchListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text('Express delivery (+₹2.49)'),
+                              value: _expressDelivery,
+                              onChanged: (value) =>
+                                  setState(() => _expressDelivery = value),
+                            ),
                           ),
-                          SwitchListTile(
-                            dense: true,
-                            contentPadding: EdgeInsets.zero,
-                            title: const Text('Gift wrap (+₹1.25)'),
-                            value: _giftWrap,
-                            onChanged: (value) =>
-                                setState(() => _giftWrap = value),
+                          Material(
+                            color: Colors.transparent,
+                            child: SwitchListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text('Gift wrap (+₹1.25)'),
+                              value: _giftWrap,
+                              onChanged: (value) =>
+                                  setState(() => _giftWrap = value),
+                            ),
                           ),
                           const SizedBox(height: 6),
                           TextField(
@@ -736,7 +742,7 @@ class _SelectableTile extends StatelessWidget {
         onTap: onTap,
         child: Container(
           width: 166,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: isSelected
                 ? scheme.primary.withValues(alpha: 0.12)
@@ -760,10 +766,14 @@ class _SelectableTile extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     Text(
                       subtitle,
                       style: Theme.of(context).textTheme.bodySmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
